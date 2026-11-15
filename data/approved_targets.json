@@ -1,0 +1,26 @@
+[
+  {
+    "host": "localhost",
+    "client": "Demo Bank (local mock target)",
+    "authorization": "Internal test fixture",
+    "approved_on": "2026-11-01"
+  },
+  {
+    "host": "example.com",
+    "client": "IANA example domain (public demo)",
+    "authorization": "Reserved documentation domain",
+    "approved_on": "2026-11-01"
+  },
+  {
+    "host": "www.somersettrust.com",
+    "client": "Somerset Trust",
+    "authorization": "Requested by client Jason B. (Red Team 27), 2026-11-02",
+    "approved_on": "2026-11-02"
+  },
+  {
+    "host": "www.wintrust.com",
+    "client": "Wintrust",
+    "authorization": "Requested by client Jason B. (Red Team 27), 2026-11-02",
+    "approved_on": "2026-11-02"
+  }
+]
