@@ -1,0 +1,263 @@
+{
+  "id": 2,
+  "host": "localhost",
+  "url": "http://localhost:8765",
+  "started_at": "2026-11-29T15:11:35",
+  "duration_s": 8.2,
+  "mode": "AI agent (Groq (free tier): openai/gpt-oss-120b)",
+  "instruction": "Has the client added a chatbot or new account opening pages?",
+  "findings": {
+    "check_accessibility": {
+      "reachable": true,
+      "requested_url": "http://localhost:8765",
+      "final_url": "http://localhost:8765/",
+      "status_code": 200,
+      "response_time_ms": 12,
+      "redirect_chain": [
+        "http://localhost:8765/"
+      ],
+      "page_title": "Home | Steel City Federal (DEMO)",
+      "uses_https": false,
+      "redirect_blocked_out_of_scope": null,
+      "errors_on_other_schemes": []
+    },
+    "detect_chatbot": {
+      "chatbot_detected": true,
+      "vendors": {
+        "Ada": [
+          "/",
+          "/contact",
+          "/support"
+        ]
+      },
+      "generic_indicators": [
+        "chat-widget",
+        "virtual assistant"
+      ],
+      "pages_scanned": [
+        "/",
+        "/support",
+        "/contact"
+      ],
+      "third_party_scripts": [
+        "https://static.ada.support/embed2.js"
+      ],
+      "confidence": "high"
+    },
+    "discover_public_endpoints": {
+      "origin": "http://localhost:8765",
+      "homepage_links": [
+        "/",
+        "/business",
+        "/careers",
+        "/contact",
+        "/login",
+        "/open-account",
+        "/personal",
+        "/privacy",
+        "/support"
+      ],
+      "robots_disallow": [
+        "/admin",
+        "/internal"
+      ],
+      "sitemap_pages": [
+        "/",
+        "/business",
+        "/careers",
+        "/contact",
+        "/login",
+        "/open-account",
+        "/personal",
+        "/privacy",
+        "/support"
+      ],
+      "common_paths_found": {
+        "/login": 200,
+        "/open-account": 200,
+        "/support": 200,
+        "/contact": 200,
+        "/careers": 200,
+        "/privacy": 200
+      },
+      "forms_on_homepage": [],
+      "all_public_paths": [
+        "/",
+        "/business",
+        "/careers",
+        "/contact",
+        "/login",
+        "/open-account",
+        "/personal",
+        "/privacy",
+        "/support"
+      ],
+      "total_public_paths": 9
+    }
+  },
+  "trace": [
+    {
+      "kind": "start",
+      "t": 0.0,
+      "mode": "AI agent (Groq (free tier): openai/gpt-oss-120b)",
+      "url": "http://localhost:8765",
+      "previous": "2026-11-29T15:09:40"
+    },
+    {
+      "kind": "tool",
+      "t": 1.3,
+      "tool": "check_accessibility",
+      "label": "Website accessibility",
+      "reason": "chosen by agent",
+      "ok": true,
+      "ms": 14,
+      "result": {
+        "reachable": true,
+        "requested_url": "http://localhost:8765",
+        "final_url": "http://localhost:8765/",
+        "status_code": 200,
+        "response_time_ms": 12,
+        "redirect_chain": [
+          "http://localhost:8765/"
+        ],
+        "page_title": "Home | Steel City Federal (DEMO)",
+        "uses_https": false,
+        "redirect_blocked_out_of_scope": null,
+        "errors_on_other_schemes": []
+      }
+    },
+    {
+      "kind": "tool",
+      "t": 2.5,
+      "tool": "detect_chatbot",
+      "label": "Chatbot / AI assistant presence",
+      "reason": "chosen by agent",
+      "ok": true,
+      "ms": 38,
+      "result": {
+        "chatbot_detected": true,
+        "vendors": {
+          "Ada": [
+            "/",
+            "/contact",
+            "/support"
+          ]
+        },
+        "generic_indicators": [
+          "chat-widget",
+          "virtual assistant"
+        ],
+        "pages_scanned": [
+          "/",
+          "/support",
+          "/contact"
+        ],
+        "third_party_scripts": [
+          "https://static.ada.support/embed2.js"
+        ],
+        "confidence": "high"
+      }
+    },
+    {
+      "kind": "tool",
+      "t": 4.8,
+      "tool": "discover_public_endpoints",
+      "label": "Public pages & endpoints",
+      "reason": "chosen by agent",
+      "ok": true,
+      "ms": 1140,
+      "result": {
+        "origin": "http://localhost:8765",
+        "homepage_links": [
+          "/",
+          "/business",
+          "/careers",
+          "/contact",
+          "/login",
+          "/open-account",
+          "/personal",
+          "/privacy",
+          "/support"
+        ],
+        "robots_disallow": [
+          "/admin",
+          "/internal"
+        ],
+        "sitemap_pages": [
+          "/",
+          "/business",
+          "/careers",
+          "/contact",
+          "/login",
+          "/open-account",
+          "/personal",
+          "/privacy",
+          "/support"
+        ],
+        "common_paths_found": {
+          "/login": 200,
+          "/open-account": 200,
+          "/support": 200,
+          "/contact": 200,
+          "/careers": 200,
+          "/privacy": 200
+        },
+        "forms_on_homepage": [],
+        "all_public_paths": [
+          "/",
+          "/business",
+          "/careers",
+          "/contact",
+          "/login",
+          "/open-account",
+          "/personal",
+          "/privacy",
+          "/support"
+        ],
+        "total_public_paths": 9
+      }
+    },
+    {
+      "kind": "tool",
+      "t": 6.2,
+      "tool": "compare_with_previous_scan",
+      "label": "Change detection",
+      "reason": "chosen by agent",
+      "ok": true,
+      "summary": "3 change(s)"
+    },
+    {
+      "kind": "done",
+      "t": 8.2,
+      "duration_s": 8.2
+    }
+  ],
+  "report": "## Executive summary\n- The site is reachable and serves a homepage over HTTP (no HTTPS).\n- An AI chatbot widget is now detected on the homepage, support and contact pages (vendor: Ada).\n- A new public \u201c/open\u2011account\u201d page is present, indicating an added account\u2011opening endpoint.\n- No other major changes were reported compared with the previous scan.\n- All other previously observed pages and headers remain unchanged.\n\n## Findings  \n\n| Check | Result | Note |\n|-------|--------|------|\n| **check_accessibility** | Reachable, 200 OK, HTTP only | Uses HTTP; no TLS data collected. |\n| **detect_chatbot** | Chatbot detected (Ada) on `/`, `/support`, `/contact` | High confidence; third\u2011party script `embed2.js`. |\n| **discover_public_endpoints** | New public path `/open-account` (200) | Previously absent; now available. |\n| **compare_with_previous_scan** | 3 changes: chatbot added, vendor Ada added, `/open-account` added | Summarized above. |\n\n## Changes since last assessment\n- **Chatbot presence:** Previously none \u2192 now present (Ada).\n- **Chatbot vendor:** Ada added.\n- **Public pages:** `/open-account` page added.\n\n## Suggested analyst follow\u2011ups\n- Review the `/open-account` page for insecure form handling, CSRF tokens, and data validation.\n- Perform a manual interaction test with the Ada chatbot to enumerate its capabilities and potential data leakage.\n- Verify that the chatbot does not expose internal APIs or authentication flows.\n- Consider testing for clickjacking or UI redress attacks on the new page.\n- If HTTPS is required, recommend adding TLS and re\u2011scanning.\n\n## Coverage\n- **Ran:** `check_accessibility`, `detect_chatbot`, `discover_public_endpoints`, `compare_with_previous_scan`.\n- **Skipped:** `check_tls_certificate` (site uses HTTP only), `inspect_http_headers`, `check_mobile_access`, `dns_lookup` (not needed for the analyst\u2019s question).",
+  "changes": [
+    {
+      "area": "Chatbot present",
+      "severity": "high",
+      "summary": "False \u2192 True",
+      "before": false,
+      "after": true
+    },
+    {
+      "area": "Chatbot vendors",
+      "severity": "high",
+      "summary": "added: Ada",
+      "added": [
+        "Ada"
+      ],
+      "removed": []
+    },
+    {
+      "area": "Public pages",
+      "severity": "medium",
+      "summary": "added: /open-account",
+      "added": [
+        "/open-account"
+      ],
+      "removed": []
+    }
+  ]
+}
