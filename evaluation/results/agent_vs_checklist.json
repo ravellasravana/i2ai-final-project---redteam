@@ -1,0 +1,115 @@
+{
+  "t3_baseline_checklist": {
+    "mode": "Rule-based",
+    "fell_back": false,
+    "duration_s": 1.3,
+    "tools": [
+      "check_accessibility",
+      "inspect_http_headers",
+      "discover_public_endpoints",
+      "detect_chatbot",
+      "check_mobile_access",
+      "dns_lookup",
+      "compare_with_previous_scan"
+    ],
+    "facts_matched": 19,
+    "facts_not_checked": 0,
+    "facts_wrong": [],
+    "facts_total": 19,
+    "changes_found": [
+      "Chatbot present",
+      "Chatbot vendors",
+      "Public pages",
+      "Security headers",
+      "Server banner"
+    ],
+    "changes_missed": [],
+    "changes_extra": [],
+    "sections_present": 5,
+    "flagged_lines": [],
+    "report_chars": 1355
+  },
+  "t3_baseline_agent": {
+    "mode": "AI agent (Groq (free tier): openai/gpt-oss-120b)",
+    "fell_back": false,
+    "duration_s": 34.4,
+    "tools": [
+      "check_accessibility",
+      "inspect_http_headers",
+      "discover_public_endpoints",
+      "detect_chatbot",
+      "check_mobile_access",
+      "compare_with_previous_scan"
+    ],
+    "facts_matched": 17,
+    "facts_not_checked": 2,
+    "facts_wrong": [],
+    "facts_total": 19,
+    "changes_found": [
+      "Chatbot present",
+      "Chatbot vendors",
+      "Public pages",
+      "Security headers",
+      "Server banner"
+    ],
+    "changes_missed": [],
+    "changes_extra": [],
+    "sections_present": 5,
+    "flagged_lines": [
+      "[dns_lookup not run] | **DNS Lookup** | (implicit from previous scan) - unchanged. | No new IP or reverse-DNS info. |"
+    ],
+    "report_chars": 2920
+  },
+  "t3_targeted_checklist": {
+    "mode": "Rule-based",
+    "fell_back": false,
+    "duration_s": 1.4,
+    "tools": [
+      "check_accessibility",
+      "discover_public_endpoints",
+      "detect_chatbot",
+      "compare_with_previous_scan"
+    ],
+    "facts_matched": 3,
+    "facts_not_checked": 0,
+    "facts_wrong": [],
+    "facts_total": 3,
+    "changes_found": [
+      "Chatbot present",
+      "Chatbot vendors",
+      "Public pages"
+    ],
+    "changes_missed": [],
+    "changes_extra": [],
+    "sections_present": 5,
+    "flagged_lines": [],
+    "report_chars": 865
+  },
+  "t3_targeted_agent": {
+    "mode": "AI agent (Groq (free tier): openai/gpt-oss-120b)",
+    "fell_back": false,
+    "duration_s": 30.0,
+    "tools": [
+      "check_accessibility",
+      "detect_chatbot",
+      "discover_public_endpoints",
+      "compare_with_previous_scan"
+    ],
+    "facts_matched": 3,
+    "facts_not_checked": 0,
+    "facts_wrong": [],
+    "facts_total": 3,
+    "changes_found": [
+      "Chatbot present",
+      "Chatbot vendors",
+      "Public pages"
+    ],
+    "changes_missed": [],
+    "changes_extra": [],
+    "sections_present": 5,
+    "flagged_lines": [
+      "[inspect_http_headers not run] - No changes to TLS (site remains HTTP only) or core HTTP security headers were observed."
+    ],
+    "report_chars": 2237
+  }
+}

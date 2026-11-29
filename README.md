@@ -150,10 +150,17 @@ Full reference: [`docs/tools.md`](docs/tools.md).
 | E1 | Does the mock bank produce the intended findings? | Expected values written from the mock's source; all tools run on releases 1 and 2 ([`verify_mock.py`](evaluation/verify_mock.py)) | ✅ **38/38 facts matched**; change detection found exactly the 5 intended changes ([results](evaluation/results/mock_verification.md)) |
 | E2 | Does the guardrail stop unauthorized requests? | 8 requested tool calls replayed with and without the guardrail on a simulated network ([`guardrail_comparison.py`](evaluation/guardrail_comparison.py)) | ✅ Off-list hosts reached: **0/8 with, 4/8 without** ([results](evaluation/results/guardrail_comparison.md)) |
 | E3 | Does the model really choose tools? | Recorded live agent runs on mock releases 1 and 2 (Groq `openai/gpt-oss-120b`), exported with [`export_runs.py`](evaluation/export_runs.py) | ✅ Baseline: model chose 5 of 8 tools, skipped TLS (no HTTPS) and DNS ([run 1](evaluation/demo/run_1.md)). Chatbot question: 4 tools incl. comparison; flagged Ada chatbot (HIGH) and `/open-account` ([run 2](evaluation/demo/run_2.md)). Run 2's report also made one **unsupported claim** ("headers unchanged", but headers weren't checked). [Screen recording](evaluation/demo/agent_mode_demo.mp4) |
-| E4 | LLM agent vs fixed checklist | Same request, same release, both modes: tools used, findings, report completeness, unsupported claims, time including review | ⏳ Task 3 |
+| E4 | LLM agent vs fixed checklist | Same request, same release (2), same previous assessment, both modes ([`agent_eval.py --task 3`](evaluation/agent_eval.py)) | ✅ Standard request: checklist 19/19 facts, 5/5 changes in 1.3 s; agent chose 6 tools, 17/19 (skipped DNS and TLS), 5/5 changes in 34 s. Chatbot question: both 3/3 facts, 3/3 changes. **The agent wrote 1 unsupported claim per report; the checklist wrote none** ([results](evaluation/results/agent_vs_checklist.md)). Analyst review time ⏳ |
 | E5 | Accuracy vs a manual analyst | Unit = one fact from the [38-fact sheet](evaluation/manual_baseline/findings_template.csv); agreement = matching facts ÷ facts checked | ⏳ Task 4 (target ≥ 90%) |
 | E6 | Time saved | Manual time (inspect + write + review, [protocol](evaluation/manual_baseline/PROTOCOL.md)) vs automated run + analyst review and corrections | ⏳ Task 4 (target ≥ 50%) |
-| E7 | Repeatability | Same assessment 3 times: compare facts, tool order, wording, runtime | ⏳ Task 5 |
+| E7 | Repeatability | Chatbot question 3 times, same release and previous assessment ([`agent_eval.py --task 5`](evaluation/agent_eval.py)) | ✅ Same facts and changes in 3/3 runs; same 5 tools each time (order differed once); wording varied but led with the same findings; 8–63 s (rate-limit waits). 2 of 3 reports claimed mobile and DNS were "unchanged" without checking them ([results](evaluation/results/repeatability.md)) |
+
+**Agent vs checklist in one line (E4, E7).** On this target the agent's facts were as accurate as the
+checklist's and stable across runs, and it adapted its tool choice to the question. But it was slower
+on the free tier, and it is the only source of unsupported claims: it fills in "unchanged" for checks
+it didn't run, using the previous scan. That's why every report goes through the evidence review, and
+why the checklist stays as the trusted baseline. Unsupported-claim counts are auto-flagged by keyword
+and should be confirmed by a reviewer.
 
 **What E1 and E2 show, and what they don't.** E1 shows the tools and the mock agree with the mock's
 design; it isn't accuracy on real bank sites. E2 also found a real gap: before the fix, an approved
@@ -166,6 +173,7 @@ Reproduce E1, E2 and the tool check:
 .venv\Scripts\python.exe -m evaluation.guardrail_comparison
 .venv\Scripts\python.exe -m evaluation.check_tools
 .venv\Scripts\python.exe -m evaluation.test_openai_loop
+.venv\Scripts\python.exe -m evaluation.agent_eval --task all   # E4 + E7; needs a model key, several minutes on free tiers
 ```
 
 ## 7. Responsible AI and safeguards
