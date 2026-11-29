@@ -1,0 +1,133 @@
+{
+  "registered_tools": 8,
+  "custom_tools": 8,
+  "meets_five_tool_requirement": true,
+  "all_descriptions_complete": true,
+  "schemas": [
+    {
+      "name": "check_accessibility",
+      "custom_tool": true,
+      "has_description": true,
+      "states_input": true,
+      "states_returns": true,
+      "states_constraints": true,
+      "strict_schema": true,
+      "description_chars": 529
+    },
+    {
+      "name": "check_tls_certificate",
+      "custom_tool": true,
+      "has_description": true,
+      "states_input": true,
+      "states_returns": true,
+      "states_constraints": true,
+      "strict_schema": true,
+      "description_chars": 581
+    },
+    {
+      "name": "inspect_http_headers",
+      "custom_tool": true,
+      "has_description": true,
+      "states_input": true,
+      "states_returns": true,
+      "states_constraints": true,
+      "strict_schema": true,
+      "description_chars": 446
+    },
+    {
+      "name": "discover_public_endpoints",
+      "custom_tool": true,
+      "has_description": true,
+      "states_input": true,
+      "states_returns": true,
+      "states_constraints": true,
+      "strict_schema": true,
+      "description_chars": 616
+    },
+    {
+      "name": "detect_chatbot",
+      "custom_tool": true,
+      "has_description": true,
+      "states_input": true,
+      "states_returns": true,
+      "states_constraints": true,
+      "strict_schema": true,
+      "description_chars": 670
+    },
+    {
+      "name": "check_mobile_access",
+      "custom_tool": true,
+      "has_description": true,
+      "states_input": true,
+      "states_returns": true,
+      "states_constraints": true,
+      "strict_schema": true,
+      "description_chars": 447
+    },
+    {
+      "name": "dns_lookup",
+      "custom_tool": true,
+      "has_description": true,
+      "states_input": true,
+      "states_returns": true,
+      "states_constraints": true,
+      "strict_schema": true,
+      "description_chars": 376
+    },
+    {
+      "name": "compare_with_previous_scan",
+      "custom_tool": true,
+      "has_description": true,
+      "states_input": true,
+      "states_returns": true,
+      "states_constraints": true,
+      "strict_schema": true,
+      "description_chars": 135
+    }
+  ],
+  "offline_execution": [
+    {
+      "tool": "check_accessibility",
+      "ok": true,
+      "summary": "reachable=True status=200"
+    },
+    {
+      "tool": "check_tls_certificate",
+      "ok": true,
+      "summary": "https_available=False (correct: the mock bank serves plain HTTP only)"
+    },
+    {
+      "tool": "inspect_http_headers",
+      "ok": true,
+      "summary": "server=nginx/1.27.2 present=3/6"
+    },
+    {
+      "tool": "discover_public_endpoints",
+      "ok": true,
+      "summary": "9 public paths"
+    },
+    {
+      "tool": "detect_chatbot",
+      "ok": true,
+      "summary": "chatbot_detected=True vendors=['Ada']"
+    },
+    {
+      "tool": "check_mobile_access",
+      "ok": true,
+      "summary": "mobile_accessible=True optimized=True"
+    },
+    {
+      "tool": "dns_lookup",
+      "ok": true,
+      "summary": "ipv4=['127.0.0.1']"
+    },
+    {
+      "tool": "detect_chatbot (off-list url)",
+      "ok": true,
+      "summary": "error=OUT_OF_SCOPE (expected OUT_OF_SCOPE)"
+    }
+  ],
+  "live_agent_run": {
+    "skipped": "run with --live"
+  }
+}

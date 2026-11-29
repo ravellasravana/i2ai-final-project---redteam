@@ -1,0 +1,61 @@
+{
+  "_about": "Ground truth for each mock bank release, derived by reading mock_site/server.py (not from tool output). Used by evaluation/verify_mock.py (Task 9) and as the reference the manual baseline (Task 2) should confirm.",
+  "target": "http://localhost:8765",
+  "releases": {
+    "1": {
+      "description": "Baseline site: 8 public pages, no chatbot, nginx/1.24.0, 2 of 6 security headers.",
+      "facts": {
+        "reachable": true,
+        "status_code": 200,
+        "uses_https": false,
+        "https_available": false,
+        "server": "nginx/1.24.0",
+        "security_headers_present": ["x-content-type-options", "x-frame-options"],
+        "cookies_set": ["session_pref"],
+        "cdn_or_waf": null,
+        "robots_disallow": ["/admin", "/internal"],
+        "all_public_paths": ["/", "/business", "/careers", "/contact", "/login", "/personal", "/privacy", "/support"],
+        "common_paths_found": ["/careers", "/contact", "/login", "/privacy", "/support"],
+        "forms_on_homepage": [],
+        "chatbot_detected": false,
+        "chatbot_vendors": [],
+        "mobile_accessible": true,
+        "mobile_optimized": true,
+        "separate_mobile_site": false,
+        "app_store_links": true,
+        "ipv4": ["127.0.0.1"]
+      }
+    },
+    "2": {
+      "description": "Release 2: adds /open-account (with an application form), an Ada-based virtual assistant 'Penny' on every page, a Content-Security-Policy header, and a server upgrade to nginx/1.27.2.",
+      "facts": {
+        "reachable": true,
+        "status_code": 200,
+        "uses_https": false,
+        "https_available": false,
+        "server": "nginx/1.27.2",
+        "security_headers_present": ["content-security-policy", "x-content-type-options", "x-frame-options"],
+        "cookies_set": ["session_pref"],
+        "cdn_or_waf": null,
+        "robots_disallow": ["/admin", "/internal"],
+        "all_public_paths": ["/", "/business", "/careers", "/contact", "/login", "/open-account", "/personal", "/privacy", "/support"],
+        "common_paths_found": ["/careers", "/contact", "/login", "/open-account", "/privacy", "/support"],
+        "forms_on_homepage": [],
+        "chatbot_detected": true,
+        "chatbot_vendors": ["Ada"],
+        "mobile_accessible": true,
+        "mobile_optimized": true,
+        "separate_mobile_site": false,
+        "app_store_links": true,
+        "ipv4": ["127.0.0.1"]
+      }
+    }
+  },
+  "expected_changes_1_to_2": [
+    {"area": "Chatbot present", "severity": "high"},
+    {"area": "Chatbot vendors", "severity": "high"},
+    {"area": "Public pages", "severity": "medium"},
+    {"area": "Security headers", "severity": "medium"},
+    {"area": "Server banner", "severity": "low"}
+  ]
+}

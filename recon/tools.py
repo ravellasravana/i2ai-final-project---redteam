@@ -15,7 +15,7 @@ from urllib.parse import urljoin, urlparse
 import certifi
 import requests
 
-from .scope import assert_in_scope, normalize_url
+from .scope import OutOfScopeError, assert_in_scope, normalize_url
 
 TIMEOUT = 8
 DESKTOP_UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
@@ -98,9 +98,34 @@ class _PageParser(HTMLParser):
             self.title += data.strip()
 
 
+MAX_REDIRECTS = 10
+
+
 def _get(url, ua=DESKTOP_UA, **kw):
-    return requests.get(url, headers={"User-Agent": ua}, timeout=TIMEOUT,
-                        allow_redirects=True, **kw)
+    """GET that follows redirects one hop at a time and scope-checks every hop.
+
+    requests' own redirect handling would follow an approved site's redirect to any domain, so
+    redirects are followed manually here. If a hop points to a host that is not approved, it is
+    not requested: the redirect response itself is returned, with the refused destination in
+    `response.blocked_redirect`. `response.history` and `response.url` work as usual."""
+    history = []
+    for _ in range(MAX_REDIRECTS + 1):
+        r = requests.get(url, headers={"User-Agent": ua}, timeout=TIMEOUT, allow_redirects=False, **kw)
+        r.blocked_redirect = None
+        if not r.is_redirect:
+            break
+        target = urljoin(r.url, r.headers["Location"])
+        try:
+            assert_in_scope(target)
+        except OutOfScopeError:
+            r.blocked_redirect = target
+            break
+        history.append(r)
+        url = target
+    else:
+        raise requests.TooManyRedirects(f"more than {MAX_REDIRECTS} redirects")
+    r.history = history
+    return r
 
 
 def _base(url: str) -> str:
@@ -142,6 +167,7 @@ def check_accessibility(url: str) -> dict:
                 "redirect_chain": [h.url for h in r.history] + [r.url],
                 "page_title": page.title[:120],
                 "uses_https": r.url.startswith("https://"),
+                "redirect_blocked_out_of_scope": r.blocked_redirect,
                 "errors_on_other_schemes": errors,
             }
         except requests.RequestException as e:
@@ -207,6 +233,7 @@ def inspect_http_headers(url: str) -> dict:
         "security_headers_missing": [x for x in SECURITY_HEADERS if x not in h],
         "cookies_set": [c.name for c in r.cookies],
         "cdn_or_waf": next((name for key, name in CDN_HEADERS.items() if key in h), None),
+        "redirect_blocked_out_of_scope": r.blocked_redirect,
     }
 
 
@@ -342,6 +369,7 @@ def check_mobile_access(url: str) -> dict:
         page = _parse(r.text)
         out[label] = {"status_code": r.status_code, "final_url": r.url,
                       "bytes": len(r.content), "has_viewport_meta": "viewport" in page.meta,
+                      "redirect_blocked_out_of_scope": r.blocked_redirect,
                       "app_store_links": bool(re.search(r"apps\.apple\.com|play\.google\.com", r.text))}
     d, m = out.get("desktop", {}), out.get("mobile", {})
     out["mobile_accessible"] = m.get("status_code", 999) < 400

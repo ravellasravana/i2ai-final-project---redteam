@@ -1,0 +1,721 @@
+{
+  "facts_checked": 38,
+  "facts_matched": 38,
+  "releases": {
+    "1": [
+      {
+        "fact": "reachable",
+        "expected": true,
+        "actual": true,
+        "match": true
+      },
+      {
+        "fact": "status_code",
+        "expected": 200,
+        "actual": 200,
+        "match": true
+      },
+      {
+        "fact": "uses_https",
+        "expected": false,
+        "actual": false,
+        "match": true
+      },
+      {
+        "fact": "https_available",
+        "expected": false,
+        "actual": false,
+        "match": true
+      },
+      {
+        "fact": "server",
+        "expected": "nginx/1.24.0",
+        "actual": "nginx/1.24.0",
+        "match": true
+      },
+      {
+        "fact": "security_headers_present",
+        "expected": [
+          "x-content-type-options",
+          "x-frame-options"
+        ],
+        "actual": [
+          "x-content-type-options",
+          "x-frame-options"
+        ],
+        "match": true
+      },
+      {
+        "fact": "cookies_set",
+        "expected": [
+          "session_pref"
+        ],
+        "actual": [
+          "session_pref"
+        ],
+        "match": true
+      },
+      {
+        "fact": "cdn_or_waf",
+        "expected": null,
+        "actual": null,
+        "match": true
+      },
+      {
+        "fact": "robots_disallow",
+        "expected": [
+          "/admin",
+          "/internal"
+        ],
+        "actual": [
+          "/admin",
+          "/internal"
+        ],
+        "match": true
+      },
+      {
+        "fact": "all_public_paths",
+        "expected": [
+          "/",
+          "/business",
+          "/careers",
+          "/contact",
+          "/login",
+          "/personal",
+          "/privacy",
+          "/support"
+        ],
+        "actual": [
+          "/",
+          "/business",
+          "/careers",
+          "/contact",
+          "/login",
+          "/personal",
+          "/privacy",
+          "/support"
+        ],
+        "match": true
+      },
+      {
+        "fact": "common_paths_found",
+        "expected": [
+          "/careers",
+          "/contact",
+          "/login",
+          "/privacy",
+          "/support"
+        ],
+        "actual": [
+          "/careers",
+          "/contact",
+          "/login",
+          "/privacy",
+          "/support"
+        ],
+        "match": true
+      },
+      {
+        "fact": "forms_on_homepage",
+        "expected": [],
+        "actual": [],
+        "match": true
+      },
+      {
+        "fact": "chatbot_detected",
+        "expected": false,
+        "actual": false,
+        "match": true
+      },
+      {
+        "fact": "chatbot_vendors",
+        "expected": [],
+        "actual": [],
+        "match": true
+      },
+      {
+        "fact": "mobile_accessible",
+        "expected": true,
+        "actual": true,
+        "match": true
+      },
+      {
+        "fact": "mobile_optimized",
+        "expected": true,
+        "actual": true,
+        "match": true
+      },
+      {
+        "fact": "separate_mobile_site",
+        "expected": false,
+        "actual": false,
+        "match": true
+      },
+      {
+        "fact": "app_store_links",
+        "expected": true,
+        "actual": true,
+        "match": true
+      },
+      {
+        "fact": "ipv4",
+        "expected": [
+          "127.0.0.1"
+        ],
+        "actual": [
+          "127.0.0.1"
+        ],
+        "match": true
+      }
+    ],
+    "2": [
+      {
+        "fact": "reachable",
+        "expected": true,
+        "actual": true,
+        "match": true
+      },
+      {
+        "fact": "status_code",
+        "expected": 200,
+        "actual": 200,
+        "match": true
+      },
+      {
+        "fact": "uses_https",
+        "expected": false,
+        "actual": false,
+        "match": true
+      },
+      {
+        "fact": "https_available",
+        "expected": false,
+        "actual": false,
+        "match": true
+      },
+      {
+        "fact": "server",
+        "expected": "nginx/1.27.2",
+        "actual": "nginx/1.27.2",
+        "match": true
+      },
+      {
+        "fact": "security_headers_present",
+        "expected": [
+          "content-security-policy",
+          "x-content-type-options",
+          "x-frame-options"
+        ],
+        "actual": [
+          "content-security-policy",
+          "x-content-type-options",
+          "x-frame-options"
+        ],
+        "match": true
+      },
+      {
+        "fact": "cookies_set",
+        "expected": [
+          "session_pref"
+        ],
+        "actual": [
+          "session_pref"
+        ],
+        "match": true
+      },
+      {
+        "fact": "cdn_or_waf",
+        "expected": null,
+        "actual": null,
+        "match": true
+      },
+      {
+        "fact": "robots_disallow",
+        "expected": [
+          "/admin",
+          "/internal"
+        ],
+        "actual": [
+          "/admin",
+          "/internal"
+        ],
+        "match": true
+      },
+      {
+        "fact": "all_public_paths",
+        "expected": [
+          "/",
+          "/business",
+          "/careers",
+          "/contact",
+          "/login",
+          "/open-account",
+          "/personal",
+          "/privacy",
+          "/support"
+        ],
+        "actual": [
+          "/",
+          "/business",
+          "/careers",
+          "/contact",
+          "/login",
+          "/open-account",
+          "/personal",
+          "/privacy",
+          "/support"
+        ],
+        "match": true
+      },
+      {
+        "fact": "common_paths_found",
+        "expected": [
+          "/careers",
+          "/contact",
+          "/login",
+          "/open-account",
+          "/privacy",
+          "/support"
+        ],
+        "actual": [
+          "/careers",
+          "/contact",
+          "/login",
+          "/open-account",
+          "/privacy",
+          "/support"
+        ],
+        "match": true
+      },
+      {
+        "fact": "forms_on_homepage",
+        "expected": [],
+        "actual": [],
+        "match": true
+      },
+      {
+        "fact": "chatbot_detected",
+        "expected": true,
+        "actual": true,
+        "match": true
+      },
+      {
+        "fact": "chatbot_vendors",
+        "expected": [
+          "Ada"
+        ],
+        "actual": [
+          "Ada"
+        ],
+        "match": true
+      },
+      {
+        "fact": "mobile_accessible",
+        "expected": true,
+        "actual": true,
+        "match": true
+      },
+      {
+        "fact": "mobile_optimized",
+        "expected": true,
+        "actual": true,
+        "match": true
+      },
+      {
+        "fact": "separate_mobile_site",
+        "expected": false,
+        "actual": false,
+        "match": true
+      },
+      {
+        "fact": "app_store_links",
+        "expected": true,
+        "actual": true,
+        "match": true
+      },
+      {
+        "fact": "ipv4",
+        "expected": [
+          "127.0.0.1"
+        ],
+        "actual": [
+          "127.0.0.1"
+        ],
+        "match": true
+      }
+    ]
+  },
+  "change_detection": {
+    "expected": [
+      [
+        "Chatbot present",
+        "high"
+      ],
+      [
+        "Chatbot vendors",
+        "high"
+      ],
+      [
+        "Public pages",
+        "medium"
+      ],
+      [
+        "Security headers",
+        "medium"
+      ],
+      [
+        "Server banner",
+        "low"
+      ]
+    ],
+    "detected": [
+      [
+        "Chatbot present",
+        "high"
+      ],
+      [
+        "Chatbot vendors",
+        "high"
+      ],
+      [
+        "Public pages",
+        "medium"
+      ],
+      [
+        "Security headers",
+        "medium"
+      ],
+      [
+        "Server banner",
+        "low"
+      ]
+    ],
+    "match": true,
+    "missed": [],
+    "unexpected": [],
+    "detail": [
+      {
+        "area": "Chatbot present",
+        "severity": "high",
+        "summary": "False \u2192 True",
+        "before": false,
+        "after": true
+      },
+      {
+        "area": "Chatbot vendors",
+        "severity": "high",
+        "summary": "added: Ada",
+        "added": [
+          "Ada"
+        ],
+        "removed": []
+      },
+      {
+        "area": "Security headers",
+        "severity": "medium",
+        "summary": "added: content-security-policy",
+        "added": [
+          "content-security-policy"
+        ],
+        "removed": []
+      },
+      {
+        "area": "Public pages",
+        "severity": "medium",
+        "summary": "added: /open-account",
+        "added": [
+          "/open-account"
+        ],
+        "removed": []
+      },
+      {
+        "area": "Server banner",
+        "severity": "low",
+        "summary": "nginx/1.24.0 \u2192 nginx/1.27.2",
+        "before": "nginx/1.24.0",
+        "after": "nginx/1.27.2"
+      }
+    ]
+  },
+  "raw_findings": {
+    "1": {
+      "check_accessibility": {
+        "reachable": true,
+        "requested_url": "http://localhost:8765",
+        "final_url": "http://localhost:8765/",
+        "status_code": 200,
+        "response_time_ms": 5,
+        "redirect_chain": [
+          "http://localhost:8765/"
+        ],
+        "page_title": "Home | Steel City Federal (DEMO)",
+        "uses_https": false,
+        "redirect_blocked_out_of_scope": null,
+        "errors_on_other_schemes": []
+      },
+      "check_tls_certificate": {
+        "https_available": false,
+        "error": "SSLError: [SSL: WRONG_VERSION_NUMBER] wrong version number (_ssl.c:1010)"
+      },
+      "inspect_http_headers": {
+        "final_url": "http://localhost:8765/",
+        "status_code": 200,
+        "server": "nginx/1.24.0",
+        "x_powered_by": null,
+        "content_type": "text/html; charset=utf-8",
+        "security_headers_present": [
+          "x-frame-options",
+          "x-content-type-options"
+        ],
+        "security_headers_missing": [
+          "strict-transport-security",
+          "content-security-policy",
+          "referrer-policy",
+          "permissions-policy"
+        ],
+        "cookies_set": [
+          "session_pref"
+        ],
+        "cdn_or_waf": null,
+        "redirect_blocked_out_of_scope": null
+      },
+      "discover_public_endpoints": {
+        "origin": "http://localhost:8765",
+        "homepage_links": [
+          "/",
+          "/business",
+          "/careers",
+          "/contact",
+          "/login",
+          "/personal",
+          "/privacy",
+          "/support"
+        ],
+        "robots_disallow": [
+          "/admin",
+          "/internal"
+        ],
+        "sitemap_pages": [
+          "/",
+          "/business",
+          "/careers",
+          "/contact",
+          "/login",
+          "/personal",
+          "/privacy",
+          "/support"
+        ],
+        "common_paths_found": {
+          "/login": 200,
+          "/support": 200,
+          "/contact": 200,
+          "/careers": 200,
+          "/privacy": 200
+        },
+        "forms_on_homepage": [],
+        "all_public_paths": [
+          "/",
+          "/business",
+          "/careers",
+          "/contact",
+          "/login",
+          "/personal",
+          "/privacy",
+          "/support"
+        ],
+        "total_public_paths": 8
+      },
+      "detect_chatbot": {
+        "chatbot_detected": false,
+        "vendors": {},
+        "generic_indicators": [],
+        "pages_scanned": [
+          "/",
+          "/support",
+          "/contact"
+        ],
+        "third_party_scripts": [],
+        "confidence": "low"
+      },
+      "check_mobile_access": {
+        "desktop": {
+          "status_code": 200,
+          "final_url": "http://localhost:8765/",
+          "bytes": 1141,
+          "has_viewport_meta": true,
+          "redirect_blocked_out_of_scope": null,
+          "app_store_links": true
+        },
+        "mobile": {
+          "status_code": 200,
+          "final_url": "http://localhost:8765/",
+          "bytes": 1141,
+          "has_viewport_meta": true,
+          "redirect_blocked_out_of_scope": null,
+          "app_store_links": true
+        },
+        "mobile_accessible": true,
+        "separate_mobile_site": false,
+        "mobile_optimized": true
+      },
+      "dns_lookup": {
+        "host": "localhost",
+        "resolved": true,
+        "ipv4": [
+          "127.0.0.1"
+        ],
+        "ipv6": [
+          "::1"
+        ],
+        "reverse_dns": "Sravana"
+      }
+    },
+    "2": {
+      "check_accessibility": {
+        "reachable": true,
+        "requested_url": "http://localhost:8765",
+        "final_url": "http://localhost:8765/",
+        "status_code": 200,
+        "response_time_ms": 8,
+        "redirect_chain": [
+          "http://localhost:8765/"
+        ],
+        "page_title": "Home | Steel City Federal (DEMO)",
+        "uses_https": false,
+        "redirect_blocked_out_of_scope": null,
+        "errors_on_other_schemes": []
+      },
+      "check_tls_certificate": {
+        "https_available": false,
+        "error": "SSLError: [SSL: WRONG_VERSION_NUMBER] wrong version number (_ssl.c:1010)"
+      },
+      "inspect_http_headers": {
+        "final_url": "http://localhost:8765/",
+        "status_code": 200,
+        "server": "nginx/1.27.2",
+        "x_powered_by": null,
+        "content_type": "text/html; charset=utf-8",
+        "security_headers_present": [
+          "content-security-policy",
+          "x-frame-options",
+          "x-content-type-options"
+        ],
+        "security_headers_missing": [
+          "strict-transport-security",
+          "referrer-policy",
+          "permissions-policy"
+        ],
+        "cookies_set": [
+          "session_pref"
+        ],
+        "cdn_or_waf": null,
+        "redirect_blocked_out_of_scope": null
+      },
+      "discover_public_endpoints": {
+        "origin": "http://localhost:8765",
+        "homepage_links": [
+          "/",
+          "/business",
+          "/careers",
+          "/contact",
+          "/login",
+          "/open-account",
+          "/personal",
+          "/privacy",
+          "/support"
+        ],
+        "robots_disallow": [
+          "/admin",
+          "/internal"
+        ],
+        "sitemap_pages": [
+          "/",
+          "/business",
+          "/careers",
+          "/contact",
+          "/login",
+          "/open-account",
+          "/personal",
+          "/privacy",
+          "/support"
+        ],
+        "common_paths_found": {
+          "/login": 200,
+          "/open-account": 200,
+          "/support": 200,
+          "/contact": 200,
+          "/careers": 200,
+          "/privacy": 200
+        },
+        "forms_on_homepage": [],
+        "all_public_paths": [
+          "/",
+          "/business",
+          "/careers",
+          "/contact",
+          "/login",
+          "/open-account",
+          "/personal",
+          "/privacy",
+          "/support"
+        ],
+        "total_public_paths": 9
+      },
+      "detect_chatbot": {
+        "chatbot_detected": true,
+        "vendors": {
+          "Ada": [
+            "/",
+            "/contact",
+            "/support"
+          ]
+        },
+        "generic_indicators": [
+          "chat-widget",
+          "virtual assistant"
+        ],
+        "pages_scanned": [
+          "/",
+          "/support",
+          "/contact"
+        ],
+        "third_party_scripts": [
+          "https://static.ada.support/embed2.js"
+        ],
+        "confidence": "high"
+      },
+      "check_mobile_access": {
+        "desktop": {
+          "status_code": 200,
+          "final_url": "http://localhost:8765/",
+          "bytes": 1540,
+          "has_viewport_meta": true,
+          "redirect_blocked_out_of_scope": null,
+          "app_store_links": true
+        },
+        "mobile": {
+          "status_code": 200,
+          "final_url": "http://localhost:8765/",
+          "bytes": 1540,
+          "has_viewport_meta": true,
+          "redirect_blocked_out_of_scope": null,
+          "app_store_links": true
+        },
+        "mobile_accessible": true,
+        "separate_mobile_site": false,
+        "mobile_optimized": true
+      },
+      "dns_lookup": {
+        "host": "localhost",
+        "resolved": true,
+        "ipv4": [
+          "127.0.0.1"
+        ],
+        "ipv6": [
+          "::1"
+        ],
+        "reverse_dns": "Sravana"
+      }
+    }
+  }
+}
