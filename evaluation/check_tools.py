@@ -7,16 +7,15 @@ Offline part (no API key needed):
      model-requested calls, against the mock bank, and record a short result summary.
   3. Call one tool with an off-list URL to show the scope check happens inside the tool path.
 
-Live part (needs ANTHROPIC_API_KEY): pass --live to also send one real request to Claude with
-these tools and record which tools the model chose to call.
+Live part (needs a configured provider, see recon/providers.py): pass --live to also send one real
+request to the model with these tools and record which tools it chose to call.
 
-Run:  .venv\\Scripts\\python.exe -m evaluation.check_tools [--live]
+Run:  .venv\\Scripts\\python.exe -m evaluation.check_tools [--live [--provider groq] [--model NAME]]
 """
 import argparse
-import os
 import time
 
-from recon import agent
+from recon import agent, providers
 from recon.tools import TOOLS
 
 from .common import MOCK_URL, ROOT, ensure_mock, mock_release, save_json, save_text
@@ -77,10 +76,12 @@ def execute_offline():
     return rows
 
 
-def execute_live(request):
-    if not (os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN")):
-        return {"skipped": "ANTHROPIC_API_KEY not set"}
-    run = agent.ReconRun(MOCK_URL, instruction=request, use_ai=True)
+def execute_live(request, provider=None, model=None):
+    provider = provider or providers.default_provider()
+    if not providers.is_configured(provider):
+        keys = " or ".join(providers.PROVIDERS[provider]["key_env"])
+        return {"skipped": f"{keys} not set"}
+    run = agent.ReconRun(MOCK_URL, instruction=request, use_ai=True, provider=provider, model=model)
     result = run.run()
     calls = [e["tool"] for e in result["trace"] if e["kind"] in ("tool", "blocked")]
     return {"mode": result["mode"], "request": request, "tools_called_in_order": calls,
@@ -91,6 +92,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--live", action="store_true", help="also run one real Claude request")
     ap.add_argument("--request", default="Has the client added a chatbot or new account-opening pages?")
+    ap.add_argument("--provider", choices=list(providers.PROVIDERS), help="default: RECON_PROVIDER or anthropic")
+    ap.add_argument("--model", help="default: the provider's default model")
     args = ap.parse_args()
     try:
         from dotenv import load_dotenv
@@ -102,7 +105,8 @@ def main():
     schemas = check_schemas()
     with mock_release(2):
         executed = execute_offline()
-        live = execute_live(args.request) if args.live else {"skipped": "run with --live"}
+        live = (execute_live(args.request, args.provider, args.model) if args.live
+                else {"skipped": "run with --live"})
 
     custom = [s for s in schemas if s["custom_tool"]]
     all_ok = all(all(v for k, v in s.items() if k.startswith(("has_", "states_", "strict"))) for s in schemas)

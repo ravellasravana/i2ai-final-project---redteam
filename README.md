@@ -11,13 +11,32 @@ changed since the last assessment.
 
 ```
 pip install -r requirements.txt
-copy .env.example .env        (optional: add ANTHROPIC_API_KEY to enable AI agent mode)
+copy .env.example .env        (optional: add a model API key to enable AI agent mode)
 streamlit run app.py
 ```
 Or double-click `run_demo.bat`. Then start the mock bank site from the sidebar.
 
 Without an API key, the app runs in **rule-based mode**: the same tools run as a fixed checklist with a
 template report. With a key, **AI agent mode** turns on.
+
+### Choosing the model
+
+The agent's model is switchable in the sidebar (*Model provider*), or with `RECON_PROVIDER` in `.env`.
+Tools, guardrail, system prompt and report format are the same for every provider. Every saved
+assessment records the provider and model it ran on, in the History tab and the trace.
+
+| Provider | Key in `.env` | Default model | Notes |
+|---|---|---|---|
+| Claude (Anthropic) | `ANTHROPIC_API_KEY` | `claude-opus-5-5` | Anthropic Messages API with adaptive thinking |
+| Groq | `GROQ_API_KEY` | `llama-3.3-70b-versatile` | Free tier with rate limits; fast |
+| Google Gemini | `GEMINI_API_KEY` | `gemini-2.5-flash` | Free tier; free-tier data may be used by Google |
+| xAI Grok | `XAI_API_KEY` | `grok-4` | Paid |
+| Local (Ollama) | none | `qwen2.5:7b` | Runs offline; about 1–3 min per assessment on a laptop CPU |
+
+All except Claude use the OpenAI-compatible Chat Completions format (`recon/agent.py`,
+`_run_agent_openai`). Model names change over time; if one is rejected, type a current name in
+the sidebar's *Model* box. If a provider errors out, the run falls back to rule-based mode and is
+labeled "Rule-based (AI fallback)".
 
 ## What it does
 
@@ -32,7 +51,8 @@ template report. With a key, **AI agent mode** turns on.
 | 7 | `dns_lookup` | IPv4/IPv6, reverse DNS |
 | + | `compare_with_previous_scan` | Diff against the last stored assessment, ranked by severity |
 
-**AI component.** Claude (`claude-opus-5-5`, tool use) is given these tools and decides which to run and in
+**AI component.** An LLM (Claude `claude-opus-5-5` by default, or another provider: see *Choosing
+the model*) is given these tools through tool use and decides which to run and in
 what order, based on the analyst's request and earlier results. For example, it skips TLS when there's no
 HTTPS, stops early when the site is down, and focuses on chatbot and pages when asked "did they add an AI
 assistant?". It then writes the report. The UI streams each decision live.
@@ -70,7 +90,8 @@ against the previous one (chatbot added, new pages, cert issuer or expiry, heade
 ```
 app.py                 Streamlit UI
 recon/tools.py         7 passive recon checks
-recon/agent.py         Claude tool-use orchestrator + rule-based fallback + report template
+recon/agent.py         LLM tool-use orchestrator (Claude or OpenAI-compatible) + rule-based fallback + report template
+recon/providers.py     Model provider settings (Claude, Groq, Gemini, xAI, Ollama)
 recon/store.py         SQLite history and change detection
 recon/scope.py         Approved-target guardrail
 mock_site/server.py    Fictional bank site (release 1/2) used as a safe demo target

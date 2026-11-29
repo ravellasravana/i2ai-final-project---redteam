@@ -1,17 +1,21 @@
-"""The orchestrator: Claude chooses and sequences recon tools, then writes the report.
+"""The orchestrator: an LLM chooses and sequences recon tools, then writes the report.
 
-If no API key is configured (or the model declines), a rule-based planner runs the
-same tools so the demo always works.
+The LLM is switchable (see providers.py): Claude through Anthropic's API, or Groq / Gemini /
+xAI / a local Ollama model through the OpenAI-compatible format. Tools, guardrail, system prompt
+and report format are identical for all of them. If no provider is configured (or the model
+fails or declines), a rule-based planner runs the same tools so the demo always works.
 """
 import json
 import os
 import time
 
-from . import store
+import requests
+
+from . import providers, store
 from .scope import OutOfScopeError, assert_in_scope, normalize_url
 from .tools import TOOL_LABELS, TOOLS
 
-MODEL = os.environ.get("RECON_MODEL", "claude-opus-5-5")
+MODEL = providers.default_model("anthropic")  # kept for backwards compatibility
 MAX_TURNS = 14
 
 # Each description states purpose, input, output and constraints, because this text is all the
@@ -106,15 +110,19 @@ def _tool_schemas():
 class ReconRun:
     """One assessment. `on_event(dict)` is called for every step so the UI can stream progress."""
 
-    def __init__(self, target: str, instruction: str = "", on_event=None, use_ai: bool = True):
+    def __init__(self, target: str, instruction: str = "", on_event=None, use_ai: bool = True,
+                 provider: str = None, model: str = None):
         self.url = normalize_url(target)
         self.host = assert_in_scope(self.url)
         self.instruction = instruction.strip()
         self.on_event = on_event or (lambda e: None)
-        self.use_ai = use_ai and bool(os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN"))
+        self.provider = provider if provider in providers.PROVIDERS else providers.default_provider()
+        self.model = (model or "").strip() or providers.default_model(self.provider)
+        self.use_ai = use_ai and providers.is_configured(self.provider)
         self.findings, self.trace, self.changes = {}, [], None
         self.previous = store.latest_scan(self.host)
-        self.mode = "AI agent" if self.use_ai else "Rule-based"
+        # The mode string is saved with every scan, so history always shows which model ran it.
+        self.mode = f"AI agent ({providers.label(self.provider, self.model)})" if self.use_ai else "Rule-based"
 
     # -------------------------------------------------------------- helpers
     def _emit(self, kind, **data):
@@ -176,21 +184,28 @@ class ReconRun:
                 "findings": self.findings, "changes": self.changes or [], "report": report,
                 "previous": self.previous, "trace": self.trace}
 
-    # -------------------------------------------------------------- AI agent (manual tool loop)
-    def _run_agent(self):
-        import anthropic
-
-        client = anthropic.Anthropic()
+    # -------------------------------------------------------------- AI agent (manual tool loops)
+    def _user_message(self):
         prev = (f"A previous assessment of this host exists from {self.previous['started_at']} "
                 f"(checks run: {', '.join(self.previous['findings'].keys())})."
                 if self.previous else "There is no previous assessment of this host.")
-        user = (f"Target (client-approved): {self.url}\n{prev}\n"
+        return (f"Target (client-approved): {self.url}\n{prev}\n"
                 f"Analyst request: {self.instruction or 'Run the standard reconnaissance baseline.'}")
-        messages = [{"role": "user", "content": user}]
+
+    def _run_agent(self):
+        if providers.PROVIDERS[self.provider]["kind"] == "anthropic":
+            return self._run_agent_anthropic()
+        return self._run_agent_openai()
+
+    def _run_agent_anthropic(self):
+        import anthropic
+
+        client = anthropic.Anthropic()
+        messages = [{"role": "user", "content": self._user_message()}]
 
         for _ in range(MAX_TURNS):
             response = client.beta.messages.create(
-                model=MODEL,
+                model=self.model,
                 max_tokens=16000,
                 thinking={"type": "adaptive", "display": "summarized"},
                 output_config={"effort": "medium"},
@@ -226,6 +241,55 @@ class ReconRun:
                                 "content": json.dumps(out, default=str)[:12000],
                                 "is_error": isinstance(out, dict) and "error" in out})
             messages.append({"role": "user", "content": results})
+        self._emit("note", text="Agent hit the step limit; writing the report from collected data.")
+        return None
+
+    def _run_agent_openai(self):
+        """Same loop for any OpenAI-compatible Chat Completions API (Groq, Gemini, xAI, Ollama)."""
+        cfg = providers.PROVIDERS[self.provider]
+        url = cfg["base_url"].rstrip("/") + "/chat/completions"
+        headers = {"Authorization": f"Bearer {providers.api_key(self.provider) or 'none'}",
+                   "Content-Type": "application/json"}
+        tools = [{"type": "function",
+                  "function": {"name": s["name"], "description": s["description"],
+                               "parameters": s["input_schema"]}} for s in _tool_schemas()]
+        messages = [{"role": "system", "content": SYSTEM_PROMPT},
+                    {"role": "user", "content": self._user_message()}]
+        # Local models on a laptop CPU can take minutes per turn.
+        timeout = 600 if self.provider == "ollama" else 120
+
+        for _ in range(MAX_TURNS):
+            r = requests.post(url, headers=headers, timeout=timeout, json={
+                "model": self.model, "messages": messages, "tools": tools,
+                "tool_choice": "auto", "temperature": 0.2, "max_tokens": 4096})
+            if r.status_code != 200:
+                raise RuntimeError(f"{cfg['label']} returned HTTP {r.status_code}: {r.text[:200]}")
+            msg = r.json()["choices"][0]["message"]
+            calls = msg.get("tool_calls") or []
+            text = (msg.get("content") or "").strip()
+
+            if not calls:
+                return text or None
+            if text:
+                self._emit("thought", text=text[:600])
+
+            messages.append({"role": "assistant", "content": msg.get("content") or "",
+                             "tool_calls": calls})
+            for call in calls:
+                fn = call.get("function", {})
+                try:
+                    args = json.loads(fn.get("arguments") or "{}")
+                    if not isinstance(args, dict):
+                        raise ValueError("arguments must be a JSON object")
+                except ValueError as e:  # weaker models sometimes emit malformed JSON
+                    out = {"error": "BAD_ARGUMENTS", "detail": str(e)[:200]}
+                else:
+                    if fn.get("name") in TOOLS or fn.get("name") == "compare_with_previous_scan":
+                        out = self._run_tool(fn["name"], args, reason="chosen by agent")
+                    else:
+                        out = {"error": "UNKNOWN_TOOL", "detail": f"No tool named {fn.get('name')!r}"}
+                messages.append({"role": "tool", "tool_call_id": call.get("id"), "name": fn.get("name"),
+                                 "content": json.dumps(out, default=str)[:12000]})
         self._emit("note", text="Agent hit the step limit; writing the report from collected data.")
         return None
 

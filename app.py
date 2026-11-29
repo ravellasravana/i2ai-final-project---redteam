@@ -16,8 +16,8 @@ try:
 except ImportError:
     pass
 
-from recon import scope, store  # noqa: E402
-from recon.agent import MODEL, ReconRun  # noqa: E402
+from recon import providers, scope, store  # noqa: E402
+from recon.agent import ReconRun  # noqa: E402
 from recon.tools import TOOL_LABELS  # noqa: E402
 
 MOCK_URL = "http://localhost:8765"
@@ -52,14 +52,24 @@ def mock_version():
 # ---------------------------------------------------------------- sidebar
 with st.sidebar:
     st.header("🛰️ Recon Assistant")
-    has_key = bool(os.environ.get("ANTHROPIC_API_KEY"))
-    use_ai = st.toggle("AI agent mode", value=has_key, disabled=not has_key,
-                       help="Claude decides which checks to run and writes the report. "
+    names = list(providers.PROVIDERS)
+    provider = st.selectbox(
+        "Model provider", names, index=names.index(providers.default_provider()),
+        format_func=lambda p: providers.PROVIDERS[p]["label"]
+        + ("" if providers.is_configured(p) else " (no key)"))
+    model = st.text_input("Model", value=providers.default_model(provider), key=f"model_{provider}")
+    ready = providers.is_configured(provider)
+    use_ai = st.toggle("AI agent mode", value=ready, disabled=not ready,
+                       help="The selected model decides which checks to run and writes the report. "
                             "Off = fixed rule-based checklist.")
-    if has_key:
-        st.caption(f"Model: `{MODEL}`")
-    else:
-        st.caption("No ANTHROPIC_API_KEY found, so running rule-based mode. Add a key to `.env` to enable the agent.")
+    if not ready:
+        keys = " or ".join(f"`{k}`" for k in providers.PROVIDERS[provider]["key_env"])
+        st.caption(f"No {keys} in `.env`, so rule-based mode is used. Add the key and restart the app.")
+    elif provider == "ollama":
+        st.caption("Needs Ollama running with this model pulled (`ollama pull "
+                   f"{model}`). On a laptop CPU expect 1–3 minutes per assessment.")
+    if use_ai:
+        st.caption(f"Running on **{providers.label(provider, model)}**")
 
     st.divider()
     st.subheader("Demo target")
@@ -116,7 +126,7 @@ with tab_run:
 
     if run:
         try:
-            ReconRun(target, instruction, use_ai=use_ai)  # scope check before anything runs
+            ReconRun(target, instruction, use_ai=use_ai, provider=provider, model=model)  # scope check first
         except scope.OutOfScopeError as e:
             st.error(f"🚫 Blocked by scope guardrail: {e}")
             st.stop()
@@ -144,7 +154,8 @@ with tab_run:
             elif k == "done":
                 log.write(f"Finished in **{e['duration_s']} s**")
 
-        result = ReconRun(target, instruction, on_event=on_event, use_ai=use_ai).run()
+        result = ReconRun(target, instruction, on_event=on_event, use_ai=use_ai,
+                          provider=provider, model=model).run()
         log.update(label=f"Done: {len(result['findings'])} checks in {result['duration_s']} s",
                    state="complete", expanded=False)
         st.session_state["last_result"] = result
