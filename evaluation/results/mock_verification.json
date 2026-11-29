@@ -576,7 +576,7 @@
         "requested_url": "http://localhost:8765",
         "final_url": "http://localhost:8765/",
         "status_code": 200,
-        "response_time_ms": 8,
+        "response_time_ms": 5,
         "redirect_chain": [
           "http://localhost:8765/"
         ],
