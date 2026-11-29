@@ -15,7 +15,7 @@ PROVIDERS = {
                   "default_model": "claude-opus-5-5", "base_url": None},
     "groq": {"label": "Groq (free tier)", "kind": "openai",
              "key_env": ["GROQ_API_KEY"],
-             "default_model": "llama-3.3-70b-versatile",
+             "default_model": "openai/gpt-oss-120b",
              "base_url": "https://api.groq.com/openai/v1"},
     "gemini": {"label": "Google Gemini (free tier)", "kind": "openai",
                "key_env": ["GEMINI_API_KEY"],

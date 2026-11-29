@@ -224,7 +224,7 @@ on your PATH.
 | Provider | Key in `.env` | Default model | Notes |
 |---|---|---|---|
 | Claude (Anthropic) | `ANTHROPIC_API_KEY` | `claude-opus-5-5` | Default; adaptive thinking |
-| Groq | `GROQ_API_KEY` | `llama-3.3-70b-versatile` | Free tier with rate limits; fast |
+| Groq | `GROQ_API_KEY` | `openai/gpt-oss-120b` | Free tier; rate limits add waits (a full run took about 36 s) |
 | Google Gemini | `GEMINI_API_KEY` | `gemini-2.5-flash` | Free tier; free-tier data may be used by Google |
 | xAI Grok | `XAI_API_KEY` | `grok-4` | Paid |
 | Local (Ollama) | none | `qwen2.5:7b` | Offline; about 1–3 min per assessment on a laptop CPU |
