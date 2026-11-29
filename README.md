@@ -1,98 +1,292 @@
-# AI Reconnaissance Assistant (prototype)
+# AI Reconnaissance Assistant
 
-Intro to AI, client project for Jason B. (Red Team 27).
+An LLM agent that automates the passive reconnaissance phase of a red-team engagement against
+**client-approved** bank websites. It writes the analyst report and flags what changed since the
+last assessment.
 
-Red-team engagements start with the same reconnaissance every time: is the client's site up, what does
-HTTPS look like, which public pages exist, is there a chatbot, can you reach it on mobile. This prototype
-automates that **passive** phase for **client-approved** targets, writes the report, and highlights what
-changed since the last assessment.
+Intro to AI, Fall 2026 · Client project for Jason B., Red Team 27
 
-## Run it
+> **Status markers in this report.** ✅ = done, with linked evidence. ⏳ = planned, with the
+> measurement method defined but results not yet recorded. Every number below links to the
+> script output it came from.
 
+---
+
+## Contents
+1. [Problem and business relevance](#1-problem-and-business-relevance)
+2. [Scope](#2-scope)
+3. [How it works](#3-how-it-works)
+4. [Model and agent design](#4-model-and-agent-design)
+5. [Tools](#5-tools)
+6. [Evaluation](#6-evaluation)
+7. [Responsible AI and safeguards](#7-responsible-ai-and-safeguards)
+8. [Limitations](#8-limitations)
+9. [Future work](#9-future-work)
+10. [Setup and demo](#10-setup-and-demo)
+11. [Repository map](#11-repository-map)
+12. [Authors](#12-authors)
+13. [References and reused code](#13-references-and-reused-code)
+
+---
+
+## 1. Problem and business relevance
+
+Red Team 27 tests banks and financial institutions for fraud exposure and, more and more, for risks
+from customer-facing AI agents. Every engagement starts with the same manual reconnaissance:
+
+- Is the client's site up, and does it serve valid HTTPS?
+- Which public pages, forms and login or account-opening flows exist?
+- Has the bank added a chatbot or virtual assistant?
+- Does it work on mobile? Where is it hosted?
+- What changed since the last time we tested?
+
+Analysts repeat this by hand for every client and every re-test. It doesn't scale across clients,
+and changes between engagements are easy to miss. A newly added AI assistant or online
+account-opening page is exactly what the red team needs to scope next, and exactly what a quick
+manual pass can overlook.
+
+**Value to the client:**
+
+| Need | What the assistant does |
+|---|---|
+| Analyst time on repetitive recon | Runs the standard checks in seconds and drafts the report |
+| Consistency across analysts and clients | Same checks, same report structure, every time ([skill + templates](skills/recon-assessment/SKILL.md)) |
+| Spotting change between engagements | Stores each assessment and ranks differences by severity (chatbot added = HIGH) |
+| Staying inside authorization | Refuses any host not on the approved-target list, in code |
+
+**Success targets** (set in our TP1 scope): **≥ 90% agreement** with a manual analyst's findings and
+**≥ 50% time saved**, including the analyst's review of the output. See [Evaluation](#6-evaluation).
+
+## 2. Scope
+
+**In scope:** passive, normal-visitor checks on approved targets:
+
+7 checks (reachability, TLS certificate, HTTP and security headers, public endpoints, chatbot
+detection, mobile access, DNS), plus comparison with the previous assessment and a written report.
+
+**Out of scope, on purpose:**
+
+- Logins, form submission, credential testing, fuzzing, port scanning, exploitation.
+- Talking to a discovered chatbot (that's active AI red-teaming, a separate phase with separate
+  authorization).
+- Access tests from Tor, VPN and foreign IPs. The client asked about these, but they need proxy
+  infrastructure, and against real bank sites they need explicit written approval per target.
+  Analysts do them manually for now, and the report reminds them.
+
+## 3. How it works
+
+```mermaid
+flowchart LR
+    A["Analyst: approved URL<br/>+ optional request"] --> G{"Scope guardrail<br/>approved_targets.json"}
+    G -- off-list --> X["Blocked before any request"]
+    G -- approved --> L["LLM agent<br/>Claude or other provider"]
+    L -- chooses next tool --> T["Passive recon tools<br/>7 checks"]
+    T -- "every call and redirect scope-checked" --> G
+    T -- results --> L
+    L -- compare_with_previous_scan --> H[("SQLite history")]
+    H -- changes ranked by severity --> L
+    L --> R["Report: summary, findings,<br/>changes, follow-ups, coverage"]
+    R --> V["Analyst review<br/>evidence checklist"]
+    R --> H
 ```
-pip install -r requirements.txt
-copy .env.example .env        (optional: add a model API key to enable AI agent mode)
-streamlit run app.py
+
+1. The analyst enters an approved URL and, optionally, a request in plain language ("Has the client
+   added a chatbot or new account-opening pages?").
+2. The guardrail checks the host before anything runs.
+3. The LLM agent picks a tool, reads the result and decides the next step. For example, it skips
+   TLS on a plain-HTTP site, stops early if the site is down, and checks only the chatbot and pages
+   when that's all the analyst asked about.
+4. If a previous assessment exists, the agent calls the comparison tool, which returns changes
+   ranked high, medium or low.
+5. The agent writes the report. The UI streams every decision live, and the run (findings, trace,
+   report, changes, model used) is saved for next time.
+6. The analyst reviews it against the [evidence checklist](skills/recon-assessment/templates/evidence_review_checklist.md).
+
+Without a model key, a **rule-based mode** runs the same tools as a fixed checklist with a template
+report. It works as a fallback, and it's the comparison baseline for evaluation.
+
+## 4. Model and agent design
+
+- **Default model:** Anthropic Claude (`claude-opus-5-5`) through the Messages API with tool use
+  and adaptive thinking ([`recon/agent.py`](recon/agent.py), `_run_agent_anthropic`).
+- **Switchable provider:** Groq, Google Gemini, xAI and a local Ollama model run through one
+  OpenAI-compatible loop (`_run_agent_openai`), with the same tools, system prompt, guardrail and
+  report format. Each saved run records which provider and model produced it.
+- **Manual tool loop, not a framework.** The loop is about 40 lines per provider. Each tool call
+  passes through `_run_tool`, which runs the scope check, times the call, logs it to the trace, and
+  turns failures into findings instead of crashing.
+- **Facts come from code; the model decides and writes.** Tools are ordinary Python returning
+  structured data. The model chooses which tools to call and summarizes their output; it doesn't
+  produce the findings itself. Report review checks every statement against the raw JSON.
+- **System prompt** defines the role (authorized red-team recon), the decision rules, the ban on
+  suggesting exploitation, and a fixed five-section report.
+- **Research influence:** ⏳ *Task 12. Add the selected paper (published 2023 or later), its relevant
+  findings, how it shaped this design, and its limits for our setting.*
+
+## 5. Tools
+
+8 custom tools are registered with the model. Each description states its purpose, input, output
+and constraints, because that text is what the model uses to decide when to call it.
+Full reference: [`docs/tools.md`](docs/tools.md).
+
+| Tool | Gathers | Traffic |
+|---|---|---|
+| `check_accessibility` | Reachability, status, response time, redirect chain, HTTPS landing | 1 page load |
+| `check_tls_certificate` | Issuer, validity, days to expiry, TLS version, SANs | 1 TLS handshake |
+| `inspect_http_headers` | Server banner, CDN/WAF, cookies, 6 standard security headers | 1 page load |
+| `discover_public_endpoints` | Homepage links, robots.txt, sitemap.xml, 10 common public paths, forms | About 13 requests, 0.1 s apart |
+| `detect_chatbot` | 29 chatbot/virtual-assistant vendor signatures plus generic hints on 4 pages | 4 page loads |
+| `check_mobile_access` | Desktop vs mobile: blocking, mobile redirects, viewport, app links | 2 page loads |
+| `dns_lookup` | IPv4/IPv6, reverse DNS | DNS only |
+| `compare_with_previous_scan` | Changes vs the last assessment, ranked by severity | none |
+
+✅ Registration and execution verified: [`evaluation/results/tool_registration.md`](evaluation/results/tool_registration.md)
+(8 tools, all with strict schemas and complete descriptions, all executed through the agent's tool path).
+
+## 6. Evaluation
+
+| # | Question | Method | Result |
+|---|---|---|---|
+| E1 | Does the mock bank produce the intended findings? | Expected values written from the mock's source; all tools run on releases 1 and 2 ([`verify_mock.py`](evaluation/verify_mock.py)) | ✅ **38/38 facts matched**; change detection found exactly the 5 intended changes ([results](evaluation/results/mock_verification.md)) |
+| E2 | Does the guardrail stop unauthorized requests? | 8 requested tool calls replayed with and without the guardrail on a simulated network ([`guardrail_comparison.py`](evaluation/guardrail_comparison.py)) | ✅ Off-list hosts reached: **0/8 with, 4/8 without** ([results](evaluation/results/guardrail_comparison.md)) |
+| E3 | Does the model really choose tools? | Recorded live agent run on mock release 2 with the chatbot/new-pages request ([`check_tools.py --live`](evaluation/check_tools.py)) | ⏳ Task 1 |
+| E4 | LLM agent vs fixed checklist | Same request, same release, both modes: tools used, findings, report completeness, unsupported claims, time including review | ⏳ Task 3 |
+| E5 | Accuracy vs a manual analyst | Unit = one fact from the [38-fact sheet](evaluation/manual_baseline/findings_template.csv); agreement = matching facts ÷ facts checked | ⏳ Task 4 (target ≥ 90%) |
+| E6 | Time saved | Manual time (inspect + write + review, [protocol](evaluation/manual_baseline/PROTOCOL.md)) vs automated run + analyst review and corrections | ⏳ Task 4 (target ≥ 50%) |
+| E7 | Repeatability | Same assessment 3 times: compare facts, tool order, wording, runtime | ⏳ Task 5 |
+
+**What E1 and E2 show, and what they don't.** E1 shows the tools and the mock agree with the mock's
+design; it isn't accuracy on real bank sites. E2 also found a real gap: before the fix, an approved
+site that **redirected** to another domain made the tools contact that domain (1/7 scenarios with
+the guardrail on). Redirects are now scope-checked hop by hop. Details: [`docs/guardrails.md`](docs/guardrails.md).
+
+Reproduce E1, E2 and the tool check:
+```powershell
+.venv\Scripts\python.exe -m evaluation.verify_mock
+.venv\Scripts\python.exe -m evaluation.guardrail_comparison
+.venv\Scripts\python.exe -m evaluation.check_tools
+.venv\Scripts\python.exe -m evaluation.test_openai_loop
 ```
-Or double-click `run_demo.bat`. Then start the mock bank site from the sidebar.
 
-Without an API key, the app runs in **rule-based mode**: the same tools run as a fixed checklist with a
-template report. With a key, **AI agent mode** turns on.
+## 7. Responsible AI and safeguards
 
-### Choosing the model
+| Risk | Safeguard |
+|---|---|
+| Scanning a site without permission | Approved-target list enforced in code before every tool call and on every redirect hop; hosts can only be added with an authorization reference and a confirmation box ([`recon/scope.py`](recon/scope.py), [authorization form](skills/recon-assessment/templates/target_authorization.md)) |
+| The model asks for an off-list target | The call is refused (`OUT_OF_SCOPE`), logged in the trace, and nothing is sent. The prompt can't widen scope; only the authorization form can |
+| Causing load or harm on client sites | Passive checks only: normal page loads, fixed short path list, 0.1 s spacing, no logins, forms, fuzzing or port scans |
+| Hallucinated findings | Facts come from tool output; reports go through an evidence review that traces each statement to raw JSON and counts unsupported claims |
+| Overconfident negatives | Reports say "not detected" rather than "not present" for chatbots and pages (static-HTML and fixed-list limits) |
+| Transparency about the model | Every saved run records the provider and model; provider failures fall back to rule-based mode and are labeled that way |
+| Client data sent to third-party models | Only public website data is sent. Gemini's free tier may use data for training; we note this before using it on real client sites. The Ollama option keeps everything local |
 
-The agent's model is switchable in the sidebar (*Model provider*), or with `RECON_PROVIDER` in `.env`.
-Tools, guardrail, system prompt and report format are the same for every provider. Every saved
-assessment records the provider and model it ran on, in the History tab and the trace.
+Approval of real targets: the two client bank hosts on the list were requested by the client on
+2026-11-02. ⏳ *Confirm and file Jason's written approval for each, using the authorization form.*
+
+## 8. Limitations
+
+- **Static HTML only.** Chatbots injected later by JavaScript or tag managers can be missed.
+- **Fixed path list.** Pages that aren't linked, in the sitemap or on the 10-path list aren't found.
+- **Breadth of approval.** Approving a domain also approves its subdomains and every port; DNS isn't
+  pinned ([`docs/guardrails.md`](docs/guardrails.md)).
+- **Mock target is a best case.** No HTTPS, CDN or bot protection, and clean markup
+  ([`docs/mock_data.md`](docs/mock_data.md)). Real-site accuracy depends on Task 4.
+- **No Tor/VPN/geo-IP access testing**, and therefore no "region now blocked" change detection.
+- **Model variability.** Tool choice and report wording can differ between runs and providers
+  (measured in E7).
+- **Single-user prototype.** Local SQLite history, no authentication, no scheduling.
+
+## 9. Future work
+
+- Tor / VPN / foreign-IP access checks through a proxy pool, with per-target written approval, so
+  change detection can flag a region that's now blocked.
+- Render pages in a headless browser to catch JavaScript-injected chatbots.
+- Scheduled re-scans with alerts on high-severity changes (new chatbot, HTTPS lost, new forms).
+- Tighter scope model: explicit subdomain and port approval, expected IP ranges, a second approver.
+- More mock releases: an HTTPS variant, a removed page, a JavaScript-loaded chatbot.
+- Report export in the format Red Team 27 uses (PDF or Word).
+
+## 10. Setup and demo
+
+**Windows, Python 3.12:**
+```powershell
+python -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+copy .env.example .env
+.venv\Scripts\python.exe -m streamlit run app.py
+```
+Then click **Start mock bank site** in the sidebar. `run_demo.bat` does the same using the `python`
+on your PATH.
+
+**Choosing the model.** Pick a provider in the sidebar (*Model provider*) or set `RECON_PROVIDER` in
+`.env`, and add that provider's key. Without a key, the app uses rule-based mode.
 
 | Provider | Key in `.env` | Default model | Notes |
 |---|---|---|---|
-| Claude (Anthropic) | `ANTHROPIC_API_KEY` | `claude-opus-5-5` | Anthropic Messages API with adaptive thinking |
+| Claude (Anthropic) | `ANTHROPIC_API_KEY` | `claude-opus-5-5` | Default; adaptive thinking |
 | Groq | `GROQ_API_KEY` | `llama-3.3-70b-versatile` | Free tier with rate limits; fast |
 | Google Gemini | `GEMINI_API_KEY` | `gemini-2.5-flash` | Free tier; free-tier data may be used by Google |
 | xAI Grok | `XAI_API_KEY` | `grok-4` | Paid |
-| Local (Ollama) | none | `qwen2.5:7b` | Runs offline; about 1–3 min per assessment on a laptop CPU |
+| Local (Ollama) | none | `qwen2.5:7b` | Offline; about 1–3 min per assessment on a laptop CPU |
 
-All except Claude use the OpenAI-compatible Chat Completions format (`recon/agent.py`,
-`_run_agent_openai`). Model names change over time; if one is rejected, type a current name in
-the sidebar's *Model* box. If a provider errors out, the run falls back to rule-based mode and is
-labeled "Rule-based (AI fallback)".
+Model names change over time. If one is rejected, type a current name in the sidebar's *Model* box.
 
-## What it does
+**Hosted app:** ⏳ *Task 10. Add the URL and deployment notes.*
 
-| # | Check (tool) | What it gathers |
-|---|---|---|
-| 1 | `check_accessibility` | Reachability, status, response time, redirect chain, HTTPS landing |
-| 2 | `check_tls_certificate` | Issuer, validity window, days to expiry, TLS version, SANs |
-| 3 | `inspect_http_headers` | Server banner, CDN/WAF, cookies, 6 standard security headers |
-| 4 | `discover_public_endpoints` | Homepage links, robots.txt, sitemap.xml, common public paths, forms |
-| 5 | `detect_chatbot` | 18 chatbot/virtual-assistant vendor signatures plus generic indicators |
-| 6 | `check_mobile_access` | Desktop vs mobile UA: blocking, m-dot redirects, viewport, app links |
-| 7 | `dns_lookup` | IPv4/IPv6, reverse DNS |
-| + | `compare_with_previous_scan` | Diff against the last stored assessment, ranked by severity |
+**Demo (about 5 minutes).** The full talk track is in [`DEMO_SCRIPT.md`](DEMO_SCRIPT.md).
+1. **Baseline:** mock release 1 → *Run reconnaissance* on `http://localhost:8765`. Show the live log,
+   metrics, report and raw JSON.
+2. **The client changes their site:** switch *Website release* to 2 and run again. The changes table
+   flags the chatbot (HIGH), `/open-account`, the new CSP header and the server upgrade.
+3. **Guardrail:** enter `https://google.com`. It's blocked before any request.
+4. **Real site:** `https://example.com` shows live TLS and DNS results.
+5. **Agent mode:** ask *"Has the client added a chatbot or new account-opening pages?"* and show the
+   model picking only the relevant tools.
 
-**AI component.** An LLM (Claude `claude-opus-5-5` by default, or another provider: see *Choosing
-the model*) is given these tools through tool use and decides which to run and in
-what order, based on the analyst's request and earlier results. For example, it skips TLS when there's no
-HTTPS, stops early when the site is down, and focuses on chatbot and pages when asked "did they add an AI
-assistant?". It then writes the report. The UI streams each decision live.
+## 11. Repository map
 
-**Guardrails.**
-- Every tool call is checked against `data/approved_targets.json`. Hosts can only be added with an
-  authorization reference and a confirmation checkbox.
-- Even if the model asks for an off-list host, the call is blocked and logged.
-- Checks are low-volume, normal-visitor requests only: no logins, fuzzing, exploitation or port scanning.
-
-**Change detection.** Every run is stored in SQLite (`data/recon_history.db`). New runs are diffed
-against the previous one (chatbot added, new pages, cert issuer or expiry, headers, server version, IPs).
-
-## Demo script (about 5 minutes)
-
-1. **Problem (30 s).** "You told us recon is the same every engagement and hard to scale. This automates it."
-2. **Baseline.** Sidebar → *Start mock bank site* (release 1). Run reconnaissance on `http://localhost:8765`.
-   Show the live log, metrics, report and raw JSON. Note the ~1–2 s runtime.
-3. **The client changes their site.** Switch *Website release* to **2** (adds an Open-account page, a
-   chatbot widget and a server upgrade). Run again. The **Changes since last assessment** table flags
-   "Chatbot present False → True (Ada)" and "/open-account" as HIGH/MEDIUM. Tie this to his AI-agent red-teaming line.
-4. **Guardrail.** Type `https://google.com` and run it. The scope guardrail blocks it.
-5. **Real site.** Run `https://example.com` to show live TLS and DNS results.
-6. **AI agent mode** (if a key is set). Ask *"Has the client added a chatbot or new account-opening pages?"*
-   and show the agent picking only the relevant tools.
-7. **Ask Jason.** Which 5–10 checks does his team actually do every time? Which client sites can we test
-   on? Does Tor/VPN/geo-IP access testing belong in scope for the next iteration?
-
-## Not in this MVP (next steps)
-- Access from Tor, VPN and foreign IPs (Jason's list): needs proxy infrastructure.
-- Scheduled re-scans and alerts on high-severity changes.
-- Evaluation against manual results (target: ≥90% agreement, ≥50% time saved).
-
-## Layout
 ```
-app.py                 Streamlit UI
-recon/tools.py         7 passive recon checks
-recon/agent.py         LLM tool-use orchestrator (Claude or OpenAI-compatible) + rule-based fallback + report template
-recon/providers.py     Model provider settings (Claude, Groq, Gemini, xAI, Ollama)
-recon/store.py         SQLite history and change detection
-recon/scope.py         Approved-target guardrail
-mock_site/server.py    Fictional bank site (release 1/2) used as a safe demo target
+app.py                         Streamlit UI
+recon/agent.py                 Agent loops (Claude / OpenAI-compatible), rule-based fallback, report template
+recon/providers.py             Model provider settings
+recon/tools.py                 7 passive recon tools; scope-checked redirect handling
+recon/scope.py                 Approved-target guardrail
+recon/store.py                 SQLite history and change detection
+mock_site/server.py            Fictional bank "Steel City Federal", releases 1 and 2
+data/approved_targets.json     Approved-target list
+skills/recon-assessment/       Analyst skill: SKILL.md + report, evidence-review, request and authorization templates
+docs/                          tools.md, guardrails.md, mock_data.md
+evaluation/                    Evaluation scripts, expected findings, manual-baseline protocol
+evaluation/results/            Saved outputs (evidence for section 6)
+DEMO_SCRIPT.md                 Client demo talk track
 ```
+
+## 12. Authors
+
+| Name | GitHub | Role | Bio |
+|---|---|---|---|
+| ⏳ *full name* | [@ravellasravana](https://github.com/ravellasravana) | ⏳ | ⏳ *2–3 sentences* |
+| ⏳ | ⏳ | ⏳ | ⏳ |
+| ⏳ | ⏳ | ⏳ | ⏳ |
+| ⏳ | ⏳ | ⏳ | ⏳ |
+
+Client: Jason B., Red Team 27.
+
+## 13. References and reused code
+
+**Research** ⏳ *Task 12: add the selected paper(s) here in one citation style, and cite the same
+way on the poster.*
+
+**Standards and documentation**
+- MITRE ATT&CK, Reconnaissance tactic (TA0043): https://attack.mitre.org/tactics/TA0043/
+- OWASP Secure Headers Project (the security headers checked): https://owasp.org/www-project-secure-headers/
+- Anthropic, tool use with Claude: https://docs.anthropic.com/
+- OpenAI-compatible Chat Completions endpoints: Groq, Google Gemini, xAI and Ollama provider documentation
+
+**Libraries:** Streamlit, Requests (with certifi), pandas, python-dotenv, Anthropic Python SDK
+(see [`requirements.txt`](requirements.txt)).
+
+**Reused code and AI assistance.** No third-party source code is copied into this repository
+beyond the libraries above. Parts of the evaluation scripts, documentation and the provider-switching
+code were written with the help of Claude Code (Anthropic) and reviewed by the team.
+⏳ *Add any other reused snippets with their source.*
