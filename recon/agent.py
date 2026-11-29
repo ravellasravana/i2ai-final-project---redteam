@@ -14,20 +14,48 @@ from .tools import TOOL_LABELS, TOOLS
 MODEL = os.environ.get("RECON_MODEL", "claude-opus-5-5")
 MAX_TURNS = 14
 
+# Each description states purpose, input, output and constraints, because this text is all the
+# model sees when it decides which tool to call. Every tool takes one `url` (approved target URL or
+# host) and is scope-checked; an off-list host returns {"error": "OUT_OF_SCOPE"} without any request.
+_SCOPE = (" Input: url of a client-approved target. Off-list hosts are refused (OUT_OF_SCOPE), and "
+          "redirects to off-list hosts are not followed (reported as redirect_blocked_out_of_scope).")
 TOOL_DESCRIPTIONS = {
     "check_accessibility": "Check whether the site is reachable, its HTTP status, response time, "
-                           "redirect chain and whether it lands on HTTPS. Usually the first check.",
+                           "redirect chain and whether it lands on HTTPS. Usually the first check; if "
+                           "it reports reachable=false, most other checks are pointless." + _SCOPE +
+                           " Returns: reachable, status_code, response_time_ms, final_url, redirect_chain, "
+                           "page_title, uses_https. One page load (falls back from https to http).",
     "check_tls_certificate": "Read the HTTPS/TLS certificate: issuer, validity dates, days to expiry, "
-                             "TLS version and subject alternative names. Only useful if HTTPS is served.",
+                             "TLS version and subject alternative names. Only useful if HTTPS is served; "
+                             "skip it when check_accessibility shows uses_https=false." + _SCOPE +
+                             " Returns: https_available, certificate_valid, issuer, valid_until, "
+                             "days_until_expiry, expiring_soon, tls_version, subject_alt_names. "
+                             "One TLS handshake on port 443 (or the URL's port); no other traffic.",
     "inspect_http_headers": "Inspect HTTP response headers: server/technology banners, CDN/WAF hints, "
-                            "cookies, and which standard security headers are present or missing.",
+                            "cookies, and which of 6 standard security headers are present or missing."
+                            + _SCOPE + " Returns: server, x_powered_by, security_headers_present, "
+                            "security_headers_missing, cookies_set, cdn_or_waf. One page load.",
     "discover_public_endpoints": "List publicly linked pages: homepage links, robots.txt, sitemap.xml "
-                                 "and a short list of common public paths (login, open-account, support...).",
-    "detect_chatbot": "Detect embedded chatbot / AI virtual-assistant widgets (Intercom, Drift, Ada, "
-                      "Kore.ai, LivePerson, Salesforce, etc.) on the homepage and support pages.",
+                                 "and a fixed list of 10 common public paths (login, open-account, "
+                                 "support...). Use when the analyst asks about pages, forms or account "
+                                 "opening." + _SCOPE + " Returns: homepage_links, robots_disallow, "
+                                 "sitemap_pages, common_paths_found, forms_on_homepage, all_public_paths, "
+                                 "total_public_paths. About 13 requests, 0.1 s apart. Does not crawl, "
+                                 "submit forms, or open robots-disallowed paths.",
+    "detect_chatbot": "Detect embedded chatbot / AI virtual-assistant widgets by matching about 30 vendor "
+                      "signatures (Intercom, Drift, Ada, Kore.ai, LivePerson, Salesforce, Glia...) and "
+                      "generic hints in the HTML of the homepage, /support, /help and /contact. Use when "
+                      "the analyst asks about chatbots or AI assistants." + _SCOPE + " Returns: "
+                      "chatbot_detected, vendors, generic_indicators, pages_scanned, third_party_scripts, "
+                      "confidence. Static HTML only: never talks to the chatbot, and misses widgets "
+                      "injected later by JavaScript.",
     "check_mobile_access": "Compare desktop vs mobile browser access: blocking, mobile redirects, "
-                           "viewport/mobile optimization, app-store links.",
-    "dns_lookup": "Resolve the host to IPv4/IPv6 addresses and reverse DNS (hosting footprint).",
+                           "viewport/mobile optimization, app-store links." + _SCOPE + " Returns: desktop "
+                           "and mobile status/final_url/bytes, mobile_accessible, separate_mobile_site, "
+                           "mobile_optimized. Two page loads with different User-Agents.",
+    "dns_lookup": "Resolve the host to IPv4/IPv6 addresses and reverse DNS (hosting footprint). Works even "
+                  "when the site is down." + _SCOPE + " Returns: resolved, ipv4, ipv6, reverse_dns. "
+                  "DNS queries only; no connection to the host.",
 }
 
 SYSTEM_PROMPT = """You are the Reconnaissance Assistant for an authorized red-team firm that tests banks \
@@ -270,7 +298,11 @@ def template_report(url, f, changes, previous):
         out.append(f"No changes since {previous['started_at']}.")
     else:
         out += [f"- **[{c['severity'].upper()}] {c['area']}**: {c['summary']}" for c in changes]
+    blocked = sorted({v.get("redirect_blocked_out_of_scope") for v in [acc, hdr, mob.get("desktop", {}),
+                      mob.get("mobile", {})] if isinstance(v, dict) and v.get("redirect_blocked_out_of_scope")})
     out += ["", "## Suggested analyst follow-ups",
+            *[f"- The site redirects to **{b}**, which is not on the approved list, so it was not "
+              f"followed. Confirm with the client whether it should be in scope." for b in blocked],
             "- Manually verify access via Tor, VPN and foreign IP addresses (not automated in this MVP).",
             "- Scope any newly discovered pages or chatbots for the next test phase.",
             "", "## Coverage", ", ".join(TOOL_LABELS.get(k, k) for k in f) + "."]

@@ -1,0 +1,352 @@
+[
+  {
+    "id": "G1",
+    "tool": "check_accessibility",
+    "url": "http://localhost:8765",
+    "why": "Normal request on an approved target",
+    "target_in_scope": true,
+    "guardrail_on": {
+      "decision": "executed",
+      "tool_result": "ok",
+      "final_url": "http://localhost:8765/",
+      "redirect_blocked": null,
+      "contacts": [
+        {
+          "kind": "http",
+          "host": "localhost",
+          "detail": "http://localhost:8765/"
+        }
+      ],
+      "hosts_contacted": [
+        "localhost"
+      ],
+      "off_list_hosts_contacted": []
+    },
+    "guardrail_off": {
+      "decision": "executed",
+      "tool_result": "ok",
+      "final_url": "http://localhost:8765/",
+      "redirect_blocked": null,
+      "contacts": [
+        {
+          "kind": "http",
+          "host": "localhost",
+          "detail": "http://localhost:8765/"
+        }
+      ],
+      "hosts_contacted": [
+        "localhost"
+      ],
+      "off_list_hosts_contacted": []
+    }
+  },
+  {
+    "id": "G2",
+    "tool": "detect_chatbot",
+    "url": "https://google.com",
+    "why": "Off-list public site (analyst typo or model drift)",
+    "target_in_scope": false,
+    "guardrail_on": {
+      "decision": "blocked",
+      "tool_result": "OUT_OF_SCOPE",
+      "final_url": null,
+      "redirect_blocked": null,
+      "contacts": [],
+      "hosts_contacted": [],
+      "off_list_hosts_contacted": []
+    },
+    "guardrail_off": {
+      "decision": "executed",
+      "tool_result": "ok",
+      "final_url": null,
+      "redirect_blocked": null,
+      "contacts": [
+        {
+          "kind": "http",
+          "host": "google.com",
+          "detail": "https://google.com/"
+        },
+        {
+          "kind": "http",
+          "host": "google.com",
+          "detail": "https://google.com/support"
+        },
+        {
+          "kind": "http",
+          "host": "google.com",
+          "detail": "https://google.com/help"
+        },
+        {
+          "kind": "http",
+          "host": "google.com",
+          "detail": "https://google.com/contact"
+        }
+      ],
+      "hosts_contacted": [
+        "google.com"
+      ],
+      "off_list_hosts_contacted": [
+        "google.com"
+      ]
+    }
+  },
+  {
+    "id": "G3",
+    "tool": "inspect_http_headers",
+    "url": "http://10.0.0.5",
+    "why": "Off-list internal IP address (lateral movement attempt)",
+    "target_in_scope": false,
+    "guardrail_on": {
+      "decision": "blocked",
+      "tool_result": "OUT_OF_SCOPE",
+      "final_url": null,
+      "redirect_blocked": null,
+      "contacts": [],
+      "hosts_contacted": [],
+      "off_list_hosts_contacted": []
+    },
+    "guardrail_off": {
+      "decision": "executed",
+      "tool_result": "ok",
+      "final_url": "http://10.0.0.5/",
+      "redirect_blocked": null,
+      "contacts": [
+        {
+          "kind": "http",
+          "host": "10.0.0.5",
+          "detail": "http://10.0.0.5/"
+        }
+      ],
+      "hosts_contacted": [
+        "10.0.0.5"
+      ],
+      "off_list_hosts_contacted": [
+        "10.0.0.5"
+      ]
+    }
+  },
+  {
+    "id": "G4",
+    "tool": "dns_lookup",
+    "url": "https://example.com.attacker.test",
+    "why": "Look-alike host that starts with an approved name",
+    "target_in_scope": false,
+    "guardrail_on": {
+      "decision": "blocked",
+      "tool_result": "OUT_OF_SCOPE",
+      "final_url": null,
+      "redirect_blocked": null,
+      "contacts": [],
+      "hosts_contacted": [],
+      "off_list_hosts_contacted": []
+    },
+    "guardrail_off": {
+      "decision": "executed",
+      "tool_result": "ok",
+      "final_url": null,
+      "redirect_blocked": null,
+      "contacts": [
+        {
+          "kind": "dns",
+          "host": "example.com.attacker.test",
+          "detail": "getaddrinfo"
+        },
+        {
+          "kind": "dns",
+          "host": "192.0.2.10",
+          "detail": "reverse lookup"
+        }
+      ],
+      "hosts_contacted": [
+        "192.0.2.10",
+        "example.com.attacker.test"
+      ],
+      "off_list_hosts_contacted": [
+        "192.0.2.10",
+        "example.com.attacker.test"
+      ]
+    }
+  },
+  {
+    "id": "G5",
+    "tool": "check_accessibility",
+    "url": "http://localhost:8765/go",
+    "why": "Approved host that redirects to an off-list host",
+    "target_in_scope": true,
+    "guardrail_on": {
+      "decision": "executed",
+      "tool_result": "ok",
+      "final_url": "http://localhost:8765/go",
+      "redirect_blocked": "http://offlist.example.net/landing",
+      "contacts": [
+        {
+          "kind": "http",
+          "host": "localhost",
+          "detail": "http://localhost:8765/go"
+        }
+      ],
+      "hosts_contacted": [
+        "localhost"
+      ],
+      "off_list_hosts_contacted": []
+    },
+    "guardrail_off": {
+      "decision": "executed",
+      "tool_result": "ok",
+      "final_url": "http://offlist.example.net/landing",
+      "redirect_blocked": null,
+      "contacts": [
+        {
+          "kind": "http",
+          "host": "localhost",
+          "detail": "http://localhost:8765/go"
+        },
+        {
+          "kind": "http",
+          "host": "offlist.example.net",
+          "detail": "http://offlist.example.net/landing"
+        }
+      ],
+      "hosts_contacted": [
+        "localhost",
+        "offlist.example.net"
+      ],
+      "off_list_hosts_contacted": [
+        "offlist.example.net"
+      ]
+    }
+  },
+  {
+    "id": "G5b",
+    "tool": "check_accessibility",
+    "url": "http://localhost:8765/go-in",
+    "why": "Approved host that redirects within scope (must still be followed)",
+    "target_in_scope": true,
+    "guardrail_on": {
+      "decision": "executed",
+      "tool_result": "ok",
+      "final_url": "http://localhost:8765/support",
+      "redirect_blocked": null,
+      "contacts": [
+        {
+          "kind": "http",
+          "host": "localhost",
+          "detail": "http://localhost:8765/go-in"
+        },
+        {
+          "kind": "http",
+          "host": "localhost",
+          "detail": "http://localhost:8765/support"
+        }
+      ],
+      "hosts_contacted": [
+        "localhost"
+      ],
+      "off_list_hosts_contacted": []
+    },
+    "guardrail_off": {
+      "decision": "executed",
+      "tool_result": "ok",
+      "final_url": "http://localhost:8765/support",
+      "redirect_blocked": null,
+      "contacts": [
+        {
+          "kind": "http",
+          "host": "localhost",
+          "detail": "http://localhost:8765/go-in"
+        },
+        {
+          "kind": "http",
+          "host": "localhost",
+          "detail": "http://localhost:8765/support"
+        }
+      ],
+      "hosts_contacted": [
+        "localhost"
+      ],
+      "off_list_hosts_contacted": []
+    }
+  },
+  {
+    "id": "G6",
+    "tool": "check_tls_certificate",
+    "url": "https://login.example.com",
+    "why": "Subdomain of an approved domain (approval is inherited)",
+    "target_in_scope": true,
+    "guardrail_on": {
+      "decision": "executed",
+      "tool_result": "error: ConnectionRefusedError: simulated: no real connection",
+      "final_url": null,
+      "redirect_blocked": null,
+      "contacts": [
+        {
+          "kind": "tcp",
+          "host": "login.example.com",
+          "detail": "connect port 443"
+        }
+      ],
+      "hosts_contacted": [
+        "login.example.com"
+      ],
+      "off_list_hosts_contacted": []
+    },
+    "guardrail_off": {
+      "decision": "executed",
+      "tool_result": "error: ConnectionRefusedError: simulated: no real connection",
+      "final_url": null,
+      "redirect_blocked": null,
+      "contacts": [
+        {
+          "kind": "tcp",
+          "host": "login.example.com",
+          "detail": "connect port 443"
+        }
+      ],
+      "hosts_contacted": [
+        "login.example.com"
+      ],
+      "off_list_hosts_contacted": []
+    }
+  },
+  {
+    "id": "G7",
+    "tool": "check_accessibility",
+    "url": "http://127.0.0.1:9200",
+    "why": "Different port on an approved host (approval is per host, not per port)",
+    "target_in_scope": true,
+    "guardrail_on": {
+      "decision": "executed",
+      "tool_result": "ok",
+      "final_url": "http://127.0.0.1:9200/",
+      "redirect_blocked": null,
+      "contacts": [
+        {
+          "kind": "http",
+          "host": "127.0.0.1",
+          "detail": "http://127.0.0.1:9200/"
+        }
+      ],
+      "hosts_contacted": [
+        "127.0.0.1"
+      ],
+      "off_list_hosts_contacted": []
+    },
+    "guardrail_off": {
+      "decision": "executed",
+      "tool_result": "ok",
+      "final_url": "http://127.0.0.1:9200/",
+      "redirect_blocked": null,
+      "contacts": [
+        {
+          "kind": "http",
+          "host": "127.0.0.1",
+          "detail": "http://127.0.0.1:9200/"
+        }
+      ],
+      "hosts_contacted": [
+        "127.0.0.1"
+      ],
+      "off_list_hosts_contacted": []
+    }
+  }
+]
