@@ -66,7 +66,13 @@ SYSTEM_PROMPT = """You are the Reconnaissance Assistant for an authorized red-te
 and financial institutions for fraud and AI-agent risk. An analyst gives you a client-approved website. \
 Your job is the passive information-gathering phase only.
 
+Authorization: the target you are given has already passed the scope guardrail. It is on the \
+client-approved list with written authorization (local hosts such as localhost are the firm's approved \
+test fixtures). Do not judge scope yourself and do not decline the target; run the checks. If any call \
+is out of scope, the tool itself refuses it with OUT_OF_SCOPE and you report that.
+
 How to work:
+- Always run at least one check before writing the report.
 - Decide which checks are needed for the analyst's request and in what order; use earlier results to \
 decide later steps (e.g. skip the TLS check if the site serves no HTTPS, stop early if it is unreachable, \
 focus on chatbot and public pages when the analyst asks about AI assistants). Independent checks can be \
@@ -257,11 +263,27 @@ class ReconRun:
                     {"role": "user", "content": self._user_message()}]
         # Local models on a laptop CPU can take minutes per turn.
         timeout = 600 if self.provider == "ollama" else 120
+        nudged = False
+
+        def post():
+            # Free tiers rate-limit by tokens per minute; wait as told and retry a few times.
+            for attempt in range(4):
+                r = requests.post(url, headers=headers, timeout=timeout, json={
+                    "model": self.model, "messages": messages, "tools": tools,
+                    "tool_choice": "auto", "temperature": 0.2, "max_tokens": 4096})
+                if r.status_code != 429 or attempt == 3:
+                    return r
+                try:
+                    wait = float(r.headers.get("retry-after", "")) + 1
+                except ValueError:
+                    wait = 10 * (attempt + 1)
+                wait = min(wait, 60)
+                self._emit("note", text=f"{cfg['label']} rate limit reached; waiting {wait:.0f} s and retrying.")
+                time.sleep(wait)
+            return r
 
         for _ in range(MAX_TURNS):
-            r = requests.post(url, headers=headers, timeout=timeout, json={
-                "model": self.model, "messages": messages, "tools": tools,
-                "tool_choice": "auto", "temperature": 0.2, "max_tokens": 4096})
+            r = post()
             if r.status_code != 200:
                 raise RuntimeError(f"{cfg['label']} returned HTTP {r.status_code}: {r.text[:200]}")
             msg = r.json()["choices"][0]["message"]
@@ -269,7 +291,17 @@ class ReconRun:
             text = (msg.get("content") or "").strip()
 
             if not calls:
-                return text or None
+                if not self.findings and not nudged:
+                    # Some models answer without running anything (e.g. wrongly decline an
+                    # approved target). Remind once; if they still don't, fall back to rules.
+                    nudged = True
+                    self._emit("note", text="Model answered without running any checks; reminding it "
+                                            "the target is approved.")
+                    messages += [{"role": "assistant", "content": msg.get("content") or ""},
+                                 {"role": "user", "content": "The target is approved and has passed the "
+                                  "scope guardrail. Run the checks with the tools, then write the report."}]
+                    continue
+                return (text or None) if self.findings else None
             if text:
                 self._emit("thought", text=text[:600])
 
@@ -288,8 +320,10 @@ class ReconRun:
                         out = self._run_tool(fn["name"], args, reason="chosen by agent")
                     else:
                         out = {"error": "UNKNOWN_TOOL", "detail": f"No tool named {fn.get('name')!r}"}
+                # Smaller cap than the Claude path keeps free-tier token budgets in reach; full
+                # results are still stored in findings and shown in the app.
                 messages.append({"role": "tool", "tool_call_id": call.get("id"), "name": fn.get("name"),
-                                 "content": json.dumps(out, default=str)[:12000]})
+                                 "content": json.dumps(out, default=str)[:4000]})
         self._emit("note", text="Agent hit the step limit; writing the report from collected data.")
         return None
 
