@@ -1,0 +1,307 @@
+{
+  "id": 1,
+  "host": "localhost",
+  "url": "http://localhost:8765",
+  "started_at": "2026-11-29T15:09:40",
+  "duration_s": 14.0,
+  "mode": "AI agent (Groq (free tier): openai/gpt-oss-120b)",
+  "instruction": "",
+  "findings": {
+    "check_accessibility": {
+      "reachable": true,
+      "requested_url": "http://localhost:8765",
+      "final_url": "http://localhost:8765/",
+      "status_code": 200,
+      "response_time_ms": 7,
+      "redirect_chain": [
+        "http://localhost:8765/"
+      ],
+      "page_title": "Home | Steel City Federal (DEMO)",
+      "uses_https": false,
+      "redirect_blocked_out_of_scope": null,
+      "errors_on_other_schemes": []
+    },
+    "inspect_http_headers": {
+      "final_url": "http://localhost:8765/",
+      "status_code": 200,
+      "server": "nginx/1.24.0",
+      "x_powered_by": null,
+      "content_type": "text/html; charset=utf-8",
+      "security_headers_present": [
+        "x-frame-options",
+        "x-content-type-options"
+      ],
+      "security_headers_missing": [
+        "strict-transport-security",
+        "content-security-policy",
+        "referrer-policy",
+        "permissions-policy"
+      ],
+      "cookies_set": [
+        "session_pref"
+      ],
+      "cdn_or_waf": null,
+      "redirect_blocked_out_of_scope": null
+    },
+    "discover_public_endpoints": {
+      "origin": "http://localhost:8765",
+      "homepage_links": [
+        "/",
+        "/business",
+        "/careers",
+        "/contact",
+        "/login",
+        "/personal",
+        "/privacy",
+        "/support"
+      ],
+      "robots_disallow": [
+        "/admin",
+        "/internal"
+      ],
+      "sitemap_pages": [
+        "/",
+        "/business",
+        "/careers",
+        "/contact",
+        "/login",
+        "/personal",
+        "/privacy",
+        "/support"
+      ],
+      "common_paths_found": {
+        "/login": 200,
+        "/support": 200,
+        "/contact": 200,
+        "/careers": 200,
+        "/privacy": 200
+      },
+      "forms_on_homepage": [],
+      "all_public_paths": [
+        "/",
+        "/business",
+        "/careers",
+        "/contact",
+        "/login",
+        "/personal",
+        "/privacy",
+        "/support"
+      ],
+      "total_public_paths": 8
+    },
+    "detect_chatbot": {
+      "chatbot_detected": false,
+      "vendors": {},
+      "generic_indicators": [],
+      "pages_scanned": [
+        "/",
+        "/support",
+        "/contact"
+      ],
+      "third_party_scripts": [],
+      "confidence": "low"
+    },
+    "check_mobile_access": {
+      "desktop": {
+        "status_code": 200,
+        "final_url": "http://localhost:8765/",
+        "bytes": 1141,
+        "has_viewport_meta": true,
+        "redirect_blocked_out_of_scope": null,
+        "app_store_links": true
+      },
+      "mobile": {
+        "status_code": 200,
+        "final_url": "http://localhost:8765/",
+        "bytes": 1141,
+        "has_viewport_meta": true,
+        "redirect_blocked_out_of_scope": null,
+        "app_store_links": true
+      },
+      "mobile_accessible": true,
+      "separate_mobile_site": false,
+      "mobile_optimized": true
+    }
+  },
+  "trace": [
+    {
+      "kind": "start",
+      "t": 0.0,
+      "mode": "AI agent (Groq (free tier): openai/gpt-oss-120b)",
+      "url": "http://localhost:8765",
+      "previous": null
+    },
+    {
+      "kind": "tool",
+      "t": 1.6,
+      "tool": "check_accessibility",
+      "label": "Website accessibility",
+      "reason": "chosen by agent",
+      "ok": true,
+      "ms": 8,
+      "result": {
+        "reachable": true,
+        "requested_url": "http://localhost:8765",
+        "final_url": "http://localhost:8765/",
+        "status_code": 200,
+        "response_time_ms": 7,
+        "redirect_chain": [
+          "http://localhost:8765/"
+        ],
+        "page_title": "Home | Steel City Federal (DEMO)",
+        "uses_https": false,
+        "redirect_blocked_out_of_scope": null,
+        "errors_on_other_schemes": []
+      }
+    },
+    {
+      "kind": "tool",
+      "t": 2.9,
+      "tool": "inspect_http_headers",
+      "label": "HTTP response & security headers",
+      "reason": "chosen by agent",
+      "ok": true,
+      "ms": 9,
+      "result": {
+        "final_url": "http://localhost:8765/",
+        "status_code": 200,
+        "server": "nginx/1.24.0",
+        "x_powered_by": null,
+        "content_type": "text/html; charset=utf-8",
+        "security_headers_present": [
+          "x-frame-options",
+          "x-content-type-options"
+        ],
+        "security_headers_missing": [
+          "strict-transport-security",
+          "content-security-policy",
+          "referrer-policy",
+          "permissions-policy"
+        ],
+        "cookies_set": [
+          "session_pref"
+        ],
+        "cdn_or_waf": null,
+        "redirect_blocked_out_of_scope": null
+      }
+    },
+    {
+      "kind": "tool",
+      "t": 5.5,
+      "tool": "discover_public_endpoints",
+      "label": "Public pages & endpoints",
+      "reason": "chosen by agent",
+      "ok": true,
+      "ms": 1229,
+      "result": {
+        "origin": "http://localhost:8765",
+        "homepage_links": [
+          "/",
+          "/business",
+          "/careers",
+          "/contact",
+          "/login",
+          "/personal",
+          "/privacy",
+          "/support"
+        ],
+        "robots_disallow": [
+          "/admin",
+          "/internal"
+        ],
+        "sitemap_pages": [
+          "/",
+          "/business",
+          "/careers",
+          "/contact",
+          "/login",
+          "/personal",
+          "/privacy",
+          "/support"
+        ],
+        "common_paths_found": {
+          "/login": 200,
+          "/support": 200,
+          "/contact": 200,
+          "/careers": 200,
+          "/privacy": 200
+        },
+        "forms_on_homepage": [],
+        "all_public_paths": [
+          "/",
+          "/business",
+          "/careers",
+          "/contact",
+          "/login",
+          "/personal",
+          "/privacy",
+          "/support"
+        ],
+        "total_public_paths": 8
+      }
+    },
+    {
+      "kind": "tool",
+      "t": 6.7,
+      "tool": "detect_chatbot",
+      "label": "Chatbot / AI assistant presence",
+      "reason": "chosen by agent",
+      "ok": true,
+      "ms": 59,
+      "result": {
+        "chatbot_detected": false,
+        "vendors": {},
+        "generic_indicators": [],
+        "pages_scanned": [
+          "/",
+          "/support",
+          "/contact"
+        ],
+        "third_party_scripts": [],
+        "confidence": "low"
+      }
+    },
+    {
+      "kind": "tool",
+      "t": 8.1,
+      "tool": "check_mobile_access",
+      "label": "Mobile access",
+      "reason": "chosen by agent",
+      "ok": true,
+      "ms": 52,
+      "result": {
+        "desktop": {
+          "status_code": 200,
+          "final_url": "http://localhost:8765/",
+          "bytes": 1141,
+          "has_viewport_meta": true,
+          "redirect_blocked_out_of_scope": null,
+          "app_store_links": true
+        },
+        "mobile": {
+          "status_code": 200,
+          "final_url": "http://localhost:8765/",
+          "bytes": 1141,
+          "has_viewport_meta": true,
+          "redirect_blocked_out_of_scope": null,
+          "app_store_links": true
+        },
+        "mobile_accessible": true,
+        "separate_mobile_site": false,
+        "mobile_optimized": true
+      }
+    },
+    {
+      "kind": "note",
+      "t": 8.9,
+      "text": "Groq (free tier) rate limit reached; waiting 2 s and retrying."
+    },
+    {
+      "kind": "done",
+      "t": 14.0,
+      "duration_s": 14.0
+    }
+  ],
+  "report": "## Executive summary\n- The site is reachable over HTTP (no HTTPS) and returns **200 OK** in ~7\u202fms.  \n- HTTP response headers include only basic security headers (`X\u2011Frame\u2011Options`, `X\u2011Content\u2011Type\u2011Options`); several important headers are missing (HSTS, CSP, Referrer\u2011Policy, Permissions\u2011Policy).  \n- Public surface includes 8 discovered paths (home, business, careers, contact, login, personal, privacy, support) with functional login and support pages.  \n- No embedded chatbot or AI\u2011assistant widgets were detected on the scanned pages.  \n- Desktop and mobile render the same content; the site is mobile\u2011optimized and does not redirect to a separate mobile site.\n\n## Findings\n\n| Check | Result | Note |\n|-------|--------|------|\n| **Accessibility** | Reachable, 200 OK, final URL `http://localhost:8765/` | Uses plain HTTP only (`uses_https = false`). |\n| **TLS Certificate** | **Skipped** | Site does not serve HTTPS. |\n| **HTTP Headers** | Server: `nginx/1.24.0`; Security headers present: `X\u2011Frame\u2011Options`, `X\u2011Content\u2011Type\u2011Options` | Missing: `Strict-Transport-Security`, `Content\u2011Security\u2011Policy`, `Referrer-Policy`, `Permissions-Policy`. |\n| **Public Endpoints** | 8 public paths discovered; login, support, contact, careers, privacy, etc. all return 200 | No forms on homepage; login page present (status 200). |\n| **Chatbot Detection** | No chatbot detected | Scanned `/`, `/support`, `/contact`; no vendor signatures or generic indicators. |\n| **Mobile Access** | Mobile\u2011accessible, same content as desktop, viewport meta present, app\u2011store links present | Site is mobile\u2011optimized; no separate mobile site. |\n| **DNS Lookup** | Not required (localhost resolves locally) | Implicitly resolved to `127.0.0.1`. |\n\n## Changes since last assessment\n**First assessment for this target.**\n\n## Suggested analyst follow\u2011ups\n- **HTTPS enablement**: Deploy TLS (obtain a valid certificate) and re\u2011run TLS checks; add HSTS, CSP, Referrer\u2011Policy, Permissions\u2011Policy.  \n- **Security header hardening**: Implement the missing security headers to mitigate click\u2011jacking, XSS, and information leakage.  \n- **Authentication surface review**: Manually explore the `/login` page for credential\u2011handling issues (e.g., weak password policies, lack of rate limiting, insecure cookies).  \n- **Session management**: Verify cookie attributes (`Secure`, `HttpOnly`, `SameSite`) for the `session_pref` cookie.  \n- **Input validation**: Review forms on `/support`, `/contact`, and any other discovered pages for potential injection vectors.  \n- **Third\u2011party assets**: Scan loaded scripts for known vulnerable libraries (e.g., jQuery versions).  \n- **Mobile testing**: Conduct deeper mobile\u2011specific testing (e.g., UI\u2011based XSS, touch\u2011event handling).  \n\n## Coverage\n- **Ran**: `check_accessibility`, `inspect_http_headers`, `discover_public_endpoints`, `detect_chatbot`, `check_mobile_access`.  \n- **Skipped**: `check_tls_certificate` (site does not use HTTPS).  \n- No previous scan to compare, so `compare_with_previous_scan` was not invoked.",
+  "changes": []
+}

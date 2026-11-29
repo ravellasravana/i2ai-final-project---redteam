@@ -149,7 +149,7 @@ Full reference: [`docs/tools.md`](docs/tools.md).
 |---|---|---|---|
 | E1 | Does the mock bank produce the intended findings? | Expected values written from the mock's source; all tools run on releases 1 and 2 ([`verify_mock.py`](evaluation/verify_mock.py)) | ✅ **38/38 facts matched**; change detection found exactly the 5 intended changes ([results](evaluation/results/mock_verification.md)) |
 | E2 | Does the guardrail stop unauthorized requests? | 8 requested tool calls replayed with and without the guardrail on a simulated network ([`guardrail_comparison.py`](evaluation/guardrail_comparison.py)) | ✅ Off-list hosts reached: **0/8 with, 4/8 without** ([results](evaluation/results/guardrail_comparison.md)) |
-| E3 | Does the model really choose tools? | Recorded live agent run on mock release 2 with the chatbot/new-pages request ([`check_tools.py --live`](evaluation/check_tools.py)) | ⏳ Task 1 |
+| E3 | Does the model really choose tools? | Recorded live agent runs on mock releases 1 and 2 (Groq `openai/gpt-oss-120b`), exported with [`export_runs.py`](evaluation/export_runs.py) | ✅ Baseline: model chose 5 of 8 tools, skipped TLS (no HTTPS) and DNS ([run 1](evaluation/demo/run_1.md)). Chatbot question: 4 tools incl. comparison; flagged Ada chatbot (HIGH) and `/open-account` ([run 2](evaluation/demo/run_2.md)). Run 2's report also made one **unsupported claim** ("headers unchanged", but headers weren't checked). [Screen recording](evaluation/demo/agent_mode_demo.mp4) |
 | E4 | LLM agent vs fixed checklist | Same request, same release, both modes: tools used, findings, report completeness, unsupported claims, time including review | ⏳ Task 3 |
 | E5 | Accuracy vs a manual analyst | Unit = one fact from the [38-fact sheet](evaluation/manual_baseline/findings_template.csv); agreement = matching facts ÷ facts checked | ⏳ Task 4 (target ≥ 90%) |
 | E6 | Time saved | Manual time (inspect + write + review, [protocol](evaluation/manual_baseline/PROTOCOL.md)) vs automated run + analyst review and corrections | ⏳ Task 4 (target ≥ 50%) |
@@ -232,6 +232,9 @@ on your PATH.
 Model names change over time. If one is rejected, type a current name in the sidebar's *Model* box.
 
 **Hosted app:** ⏳ *Task 10. Add the URL and deployment notes.*
+
+**Backup demo video:** [`evaluation/demo/agent_mode_demo.mp4`](evaluation/demo/agent_mode_demo.mp4)
+(3.5 min, no audio; baseline → site update with change detection → guardrail block → history).
 
 **Demo (about 5 minutes).** The full talk track is in [`DEMO_SCRIPT.md`](DEMO_SCRIPT.md).
 1. **Baseline:** mock release 1 → *Run reconnaissance* on `http://localhost:8765`. Show the live log,
