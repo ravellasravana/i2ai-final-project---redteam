@@ -6,6 +6,8 @@ last assessment.
 
 Intro to AI, Fall 2026 · Client project for Jason B., Red Team 27
 
+**Live demo:** <https://redteam27-recon.streamlit.app/> (public demo on a fictional bank site; details in [Setup and demo](#10-setup-and-demo))
+
 > **Status markers in this report.** ✅ = done, with linked evidence. ⏳ = planned, with the
 > measurement method defined but results not yet recorded. Every number below links to the
 > script output it came from.
@@ -243,7 +245,8 @@ on your PATH.
 
 Model names change over time. If one is rejected, type a current name in the sidebar's *Model* box.
 
-**Hosted app:** ⏳ *URL to be added.* Deployed on Streamlit Community Cloud from `main` (`app.py`),
+**Hosted app:** ✅ **<https://redteam27-recon.streamlit.app/>** (first live run 2026-11-30: AI agent mode on
+Groq, 6 checks in 26.7 s). Deployed on Streamlit Community Cloud from `main` (`app.py`),
 in **public-demo mode** (`RECON_HOSTED=1`):
 - The fictional mock bank starts inside the app (a background thread), so no second service is needed.
 - Scope is **locked** to the mock bank and `example.com`. The client list in `data/approved_targets.json`
