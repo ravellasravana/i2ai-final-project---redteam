@@ -243,7 +243,20 @@ on your PATH.
 
 Model names change over time. If one is rejected, type a current name in the sidebar's *Model* box.
 
-**Hosted app:** ⏳ *Task 10. Add the URL and deployment notes.*
+**Hosted app:** ⏳ *URL to be added.* Deployed on Streamlit Community Cloud from `main` (`app.py`),
+in **public-demo mode** (`RECON_HOSTED=1`):
+- The fictional mock bank starts inside the app (a background thread), so no second service is needed.
+- Scope is **locked** to the mock bank and `example.com`. The client list in `data/approved_targets.json`
+  isn't used, and targets can't be added from the UI, since anyone with the link can use it.
+- The model key and settings are in the app's **Secrets** (never in the repo):
+  ```toml
+  RECON_HOSTED = "1"
+  RECON_PROVIDER = "groq"
+  GROQ_API_KEY = "..."
+  ```
+- History is shared by visitors and resets when the app restarts or sleeps.
+
+Test the same mode locally: `$env:RECON_HOSTED = "1"; .venv\Scripts\python.exe -m streamlit run app.py`.
 
 **Backup demo video:** [`evaluation/demo/agent_mode_demo.mp4`](evaluation/demo/agent_mode_demo.mp4)
 (3.5 min, no audio; baseline → site update with change detection → guardrail block → history).
