@@ -122,8 +122,15 @@ report. It works as a fallback, and it's the comparison baseline for evaluation.
   produce the findings itself. Report review checks every statement against the raw JSON.
 - **System prompt** defines the role (authorized red-team recon), the decision rules, the ban on
   suggesting exploitation, and a fixed five-section report.
-- **Research influence:** ⏳ *Task 12. Add the selected paper (published 2023 or later), its relevant
-  findings, how it shaped this design, and its limits for our setting.*
+- **Research influence:**
+
+Patil et al. (2025) introduce the Berkeley Function Calling Leaderboard (BFCL), a benchmark for evaluating how language models invoke external tools. It covers individual calls, multiple tools, and decisions across several steps. The authors identify dynamic decision-making and longer workflows as continuing challenges.
+
+This paper provides a framework for interpreting our agent evaluation. Our application gives the model access to documented reconnaissance tools and lets it decide which checks to perform based on the analyst’s request and earlier results. We therefore examine both its tool choices and the evidence supporting its final report.
+
+Our current evaluation compares the agent with a fixed checklist on the same mock-bank tasks. The recorded runs show that the model adapts its tool selection to the request. They also reveal a reporting weakness: some reports describe unchecked information as unchanged. This finding reinforces the need to review the final report alongside the tool trace and underlying findings. Selecting relevant tools and producing a fully supported report are separate aspects of performance.
+
+BFCL helps explain why tool-use evaluation matters. Our project applies that perspective through a smaller assessment focused on reconnaissance, factual coverage, report support, repeatability, and analyst time. The results apply to our tested mock-bank scenarios. Broader reliability requires additional evaluation.
 
 ## 5. Tools
 
@@ -305,8 +312,7 @@ Client: Jason B., Red Team 27.
 
 ## 13. References and reused code
 
-**Research** ⏳ *Task 12: add the selected paper(s) here in one citation style, and cite the same
-way on the poster.*
+**Research** Patil, S. G., Mao, H., Yan, F., Ji, C. C.-J., Suresh, V., Stoica, I., & Gonzalez, J. E. (2025). The Berkeley Function Calling Leaderboard (BFCL): From tool use to agentic evaluation of large language models. In Proceedings of the 42nd International Conference on Machine Learning (Vol. 267, pp. 48371–48392). PMLR. https://proceedings.mlr.press/v267/patil25a.html
 
 **Standards and documentation**
 - MITRE ATT&CK, Reconnaissance tactic (TA0043): https://attack.mitre.org/tactics/TA0043/
