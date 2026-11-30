@@ -1,3 +1,3 @@
-﻿release,person,date,machine,browser,first_or_repeat,inspection_min,report_writing_min,review_min,total_min,notes
-1,,,,,,,,,,
-2,,,,,,,,,,
+release,person,date,machine,browser,first_or_repeat,inspection_min,report_writing_min,review_min,total_min,notes
+1,Ahmed Elabd,2026-11-30,MacBook Air,Google Chrome 158.0.8127.89,first,15,15,15,45,Self-reported phase durations. AI-assisted manual assessment. macOS Terminal substituted for PowerShell.
+2,Ahmed Elabd,2026-11-30,MacBook Air,Google Chrome 158.0.8127.89,repeat,16,16,14,46,First inspection of Release 2; repeat of assessment procedure. Self-reported durations. AI-assisted manual assessment. macOS Terminal substituted for PowerShell.
