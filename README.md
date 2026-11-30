@@ -152,7 +152,7 @@ Full reference: [`docs/tools.md`](docs/tools.md).
 | E3 | Does the model really choose tools? | Recorded live agent runs on mock releases 1 and 2 (Groq `openai/gpt-oss-120b`), exported with [`export_runs.py`](evaluation/export_runs.py) | ✅ Baseline: model chose 5 of 8 tools, skipped TLS (no HTTPS) and DNS ([run 1](evaluation/demo/run_1.md)). Chatbot question: 4 tools incl. comparison; flagged Ada chatbot (HIGH) and `/open-account` ([run 2](evaluation/demo/run_2.md)). Run 2's report also made one **unsupported claim** ("headers unchanged", but headers weren't checked). [Screen recording](evaluation/demo/agent_mode_demo.mp4) |
 | E4 | LLM agent vs fixed checklist | Same request, same release (2), same previous assessment, both modes ([`agent_eval.py --task 3`](evaluation/agent_eval.py)) | ✅ Standard request: checklist 19/19 facts, 5/5 changes in 1.3 s; agent chose 6 tools, 17/19 (skipped DNS and TLS), 5/5 changes in 34 s. Chatbot question: both 3/3 facts, 3/3 changes. **The agent wrote 1 unsupported claim per report; the checklist wrote none** ([results](evaluation/results/agent_vs_checklist.md)). Analyst review time ⏳ |
 | E5 | Accuracy vs a manual analyst | Unit = one fact from the [38-fact sheet](evaluation/manual_baseline/findings_template.csv); agreement = matching facts ÷ facts checked | ⏳ Task 4 (target ≥ 90%) |
-| E6 | Time saved | Manual time (inspect + write + review, [protocol](evaluation/manual_baseline/PROTOCOL.md)) vs automated run + analyst review and corrections | ⏳ Task 4 (target ≥ 50%) |
+| E6 | Time saved | Manual time (inspect + write + review, [protocol](evaluation/manual_baseline/PROTOCOL.md)) vs automated run + analyst review and corrections | ⏳ Task 4 (target ≥ 50%). **Client reference point:** Jason estimates a manual recon of this kind takes **1–3 hours per site** (email, 2026-11-30). Automated runs on the mock took 1.3 s (checklist) and ~34 s (agent) before review (E4). Analyst review time and the team's timed manual baseline are still needed for the measured result |
 | E7 | Repeatability | Chatbot question 3 times, same release and previous assessment ([`agent_eval.py --task 5`](evaluation/agent_eval.py)) | ✅ Same facts and changes in 3/3 runs; same 5 tools each time (order differed once); wording varied but led with the same findings; 8–63 s (rate-limit waits). 2 of 3 reports claimed mobile and DNS were "unchanged" without checking them ([results](evaluation/results/repeatability.md)) |
 
 **Agent vs checklist in one line (E4, E7).** On this target the agent's facts were as accurate as the
@@ -189,7 +189,11 @@ Reproduce E1, E2 and the tool check:
 | Client data sent to third-party models | Only public website data is sent. Gemini's free tier may use data for training; we note this before using it on real client sites. The Ollama option keeps everything local |
 
 Approval of real targets: the two client bank hosts on the list were requested by the client on
-2026-11-02. ⏳ *Confirm and file Jason's written approval for each, using the authorization form.*
+2026-11-02. ⏳ *Confirm and file Jason's written approval to run checks on each, using the authorization form.*
+All evaluation so far ran on the mock bank only.
+
+Naming: on 2026-11-30 Jason confirmed by email that the project may name Red Team 27 and the two
+client banks (in this repo and on the poster). This covers naming only, not running checks on those sites.
 
 ## 8. Limitations
 
