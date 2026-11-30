@@ -100,16 +100,39 @@ class Handler(BaseHTTPRequestHandler):
         self._send(404, layout("Not found", "<h1>Page not found</h1>", v))
 
 
-if __name__ == "__main__":
+class DualStackServer(ThreadingHTTPServer):
+    address_family = socket.AF_INET6
+    daemon_threads = True
+
+    def server_bind(self):
+        self.socket.setsockopt(socket.IPPROTO_IPV6, socket.IPV6_V6ONLY, 0)  # accept IPv4 too
+        super().server_bind()
+
+
+class IPv4Server(ThreadingHTTPServer):
+    daemon_threads = True
+
+
+def make_server(port: int = PORT) -> ThreadingHTTPServer:
+    """Bind on IPv4+IPv6 where possible (localhost may resolve to ::1), else IPv4 only."""
     STATE.parent.mkdir(parents=True, exist_ok=True)
     if not STATE.exists():
         STATE.write_text("1")
+    try:
+        return DualStackServer(("::", port), Handler)
+    except OSError:
+        return IPv4Server(("127.0.0.1", port), Handler)
+
+
+def serve_in_background(port: int = PORT):
+    """Start the mock in a daemon thread (used by the hosted app, which can't spawn a second service)."""
+    import threading
+    server = make_server(port)
+    threading.Thread(target=server.serve_forever, name="mock-bank", daemon=True).start()
+    return server
+
+
+if __name__ == "__main__":
+    server = make_server()
     print(f"Mock bank running on http://localhost:{PORT} (release {version()})")
-    class DualStackServer(ThreadingHTTPServer):
-        address_family = socket.AF_INET6
-
-        def server_bind(self):
-            self.socket.setsockopt(socket.IPPROTO_IPV6, socket.IPV6_V6ONLY, 0)  # accept IPv4 too
-            super().server_bind()
-
-    DualStackServer(("::", PORT), Handler).serve_forever()
+    server.serve_forever()

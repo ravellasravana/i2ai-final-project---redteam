@@ -1,5 +1,6 @@
 """Authorization guardrail: every tool call is checked against the approved-target list."""
 import json
+import os
 from datetime import date
 from pathlib import Path
 from urllib.parse import urlparse
@@ -18,13 +19,23 @@ class OutOfScopeError(Exception):
     pass
 
 
+def hosted() -> bool:
+    """Public demo deployment (RECON_HOSTED=1): scope is locked to the demo targets."""
+    return os.environ.get("RECON_HOSTED", "").strip().lower() in ("1", "true", "yes")
+
+
 def load_targets() -> list[dict]:
+    if hosted():
+        # Anyone can open the public demo, so it never uses the client list and can't be widened.
+        return [dict(t) for t in DEFAULT_TARGETS]
     if not SCOPE_FILE.exists():
         save_targets(DEFAULT_TARGETS)
     return json.loads(SCOPE_FILE.read_text(encoding="utf-8"))
 
 
 def save_targets(targets: list[dict]) -> None:
+    if hosted():
+        raise OutOfScopeError("The approved-target list can't be changed on the public demo.")
     SCOPE_FILE.parent.mkdir(parents=True, exist_ok=True)
     SCOPE_FILE.write_text(json.dumps(targets, indent=2), encoding="utf-8")
 

@@ -16,14 +16,23 @@ try:
 except ImportError:
     pass
 
+st.set_page_config(page_title="Recon Assistant", page_icon="🛰️", layout="wide")
+
+# Hosted (Streamlit Community Cloud): keys and RECON_HOSTED come from the app's Secrets.
+try:
+    for _k, _v in st.secrets.items():
+        if isinstance(_v, (str, int, bool)) and not os.environ.get(_k):
+            os.environ[_k] = str(_v)
+except Exception:  # no secrets file locally
+    pass
+
 from recon import providers, scope, store  # noqa: E402
 from recon.agent import ReconRun  # noqa: E402
 from recon.tools import TOOL_LABELS  # noqa: E402
 
 MOCK_URL = "http://localhost:8765"
 MOCK_STATE = ROOT / "data" / "mock_version.txt"
-
-st.set_page_config(page_title="Recon Assistant", page_icon="🛰️", layout="wide")
+HOSTED = scope.hosted()
 
 
 # ---------------------------------------------------------------- mock target helpers
@@ -47,6 +56,19 @@ def mock_version():
         return int(MOCK_STATE.read_text().strip())
     except (OSError, ValueError):
         return 1
+
+
+@st.cache_resource
+def hosted_mock():
+    """On the hosted app the mock bank runs in a background thread of this same server."""
+    if not mock_running():
+        from mock_site import server
+        server.serve_in_background()
+    return True
+
+
+if HOSTED:
+    hosted_mock()
 
 
 # ---------------------------------------------------------------- sidebar
@@ -81,6 +103,8 @@ with st.sidebar:
         if new_v != v:
             MOCK_STATE.write_text(str(new_v))
             st.rerun()
+    elif HOSTED:
+        st.warning("Mock bank site is starting. Refresh the page in a few seconds.")
     else:
         st.warning("Mock bank site is not running.")
         if st.button("Start mock bank site"):
@@ -91,24 +115,32 @@ with st.sidebar:
     st.subheader("Approved targets")
     targets = scope.load_targets()
     st.dataframe(pd.DataFrame(targets)[["host", "client"]], hide_index=True, use_container_width=True)
-    with st.expander("Add approved target"):
-        h = st.text_input("Host (e.g. bank.example.com)")
-        c = st.text_input("Client name")
-        a = st.text_input("Authorization reference (SOW / letter #)")
-        ok = st.checkbox("I confirm written client authorization for passive recon of this host")
-        if st.button("Add", disabled=not (h and c and a and ok)):
-            scope.add_target(h, c, a)
-            st.rerun()
-    with st.expander("Remove target"):
-        rm = st.selectbox("Host", [t["host"] for t in targets], key="rm")
-        if st.button("Remove"):
-            scope.remove_target(rm)
-            st.rerun()
+    if HOSTED:
+        st.caption("Public demo: targets are locked to the fictional mock bank and example.com. "
+                   "Client sites can only be assessed in a local install with written authorization.")
+    else:
+        with st.expander("Add approved target"):
+            h = st.text_input("Host (e.g. bank.example.com)")
+            c = st.text_input("Client name")
+            a = st.text_input("Authorization reference (SOW / letter #)")
+            ok = st.checkbox("I confirm written client authorization for passive recon of this host")
+            if st.button("Add", disabled=not (h and c and a and ok)):
+                scope.add_target(h, c, a)
+                st.rerun()
+        with st.expander("Remove target"):
+            rm = st.selectbox("Host", [t["host"] for t in targets], key="rm")
+            if st.button("Remove"):
+                scope.remove_target(rm)
+                st.rerun()
 
 # ---------------------------------------------------------------- main
 st.title("AI Reconnaissance Assistant")
 st.caption("Automates the repeatable, passive information-gathering phase of a red-team engagement, "
            "for approved targets only. No exploitation, no credential testing.")
+if HOSTED:
+    st.info("**Public demo.** The target is *Steel City Federal*, a fictional bank site running inside this app "
+            "(it shows as `localhost:8765` because it runs on the same server). Switch its release in the sidebar, "
+            "then run again to see change detection. History is shared by all visitors and resets when the app restarts.")
 
 tab_run, tab_history = st.tabs(["Run assessment", "History & changes"])
 
