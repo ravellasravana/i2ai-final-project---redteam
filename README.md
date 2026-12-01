@@ -160,8 +160,8 @@ Full reference: [`docs/tools.md`](docs/tools.md).
 | E2 | Does the guardrail stop unauthorized requests? | 8 requested tool calls replayed with and without the guardrail on a simulated network ([`guardrail_comparison.py`](evaluation/guardrail_comparison.py)) | ✅ Off-list hosts reached: **0/8 with, 4/8 without** ([results](evaluation/results/guardrail_comparison.md)) |
 | E3 | Does the model really choose tools? | Recorded live agent runs on mock releases 1 and 2 (Groq `openai/gpt-oss-120b`), exported with [`export_runs.py`](evaluation/export_runs.py) | ✅ Baseline: model chose 5 of 8 tools, skipped TLS (no HTTPS) and DNS ([run 1](evaluation/demo/run_1.md)). Chatbot question: 4 tools incl. comparison; flagged Ada chatbot (HIGH) and `/open-account` ([run 2](evaluation/demo/run_2.md)). Run 2's report also made one **unsupported claim** ("headers unchanged", but headers weren't checked). [Screen recording](evaluation/demo/agent_mode_demo.mp4) |
 | E4 | LLM agent vs fixed checklist | Same request, same release (2), same previous assessment, both modes ([`agent_eval.py --task 3`](evaluation/agent_eval.py)) | ✅ Standard request: checklist 19/19 facts, 5/5 changes in 1.3 s; agent chose 6 tools, 17/19 (skipped DNS and TLS), 5/5 changes in 34 s. Chatbot question: both 3/3 facts, 3/3 changes. **The agent wrote 1 unsupported claim per report; the checklist wrote none** ([results](evaluation/results/agent_vs_checklist.md)). Analyst review time ⏳ |
-| E5 | Accuracy vs a manual analyst | Unit = one fact from the [38-fact sheet](evaluation/manual_baseline/findings_template.csv); agreement = matching facts ÷ facts checked | ⏳ Task 4 (target ≥ 90%) |
-| E6 | Time saved | Manual time (inspect + write + review, [protocol](evaluation/manual_baseline/PROTOCOL.md)) vs automated run + analyst review and corrections | ⏳ Task 4 (target ≥ 50%). **Client reference point:** Jason estimates a manual recon of this kind takes **1–3 hours per site** (email, 2026-11-30). Automated runs on the mock took 1.3 s (checklist) and ~34 s (agent) before review (E4). Analyst review time and the team's timed manual baseline are still needed for the measured result |
+| E5 | Accuracy vs a manual analyst | Unit = one fact from the [38-fact sheet](evaluation/manual_baseline/findings_template.csv); agreement = matching facts ÷ facts checked. Manual baseline by one analyst, both releases ([`manual_baseline/`](evaluation/manual_baseline/)); [`task4_accuracy_time.py`](evaluation/task4_accuracy_time.py) | ✅ Target ≥ 90% met. **Checklist vs manual: 38/38 (100%).** **Agent vs manual: 17/17 facts it checked (100%)**, 0 wrong, but it skipped 2 of 19 (coverage 89%). Both found the same 5 changes; the analyst added 3 observations and rated the new account page HIGH (tool: MEDIUM). Manual baseline vs expected: 38/38 ([results](evaluation/results/accuracy_time.md)) |
+| E6 | Time saved | Manual time (inspect + write + review, [protocol](evaluation/manual_baseline/PROTOCOL.md)) vs automated run + analyst review and corrections | ✅ **Estimated** (target ≥ 50%). Manual: **45 and 46 min** per release. Automated run: 1.3 s (checklist), 34 s (agent). Using the analyst's own review phase (14.5 min) as the review time: **~67% saved** vs the baseline, **75–92%** vs the client's estimate of **1–3 h per site** (Jason, email 2026-11-30). The 50% target holds if review and corrections take under **~22 min**. Review of an automated report is not timed yet ⏳ ([results](evaluation/results/accuracy_time.md)) |
 | E7 | Repeatability | Chatbot question 3 times, same release and previous assessment ([`agent_eval.py --task 5`](evaluation/agent_eval.py)) | ✅ Same facts and changes in 3/3 runs; same 5 tools each time (order differed once); wording varied but led with the same findings; 8–63 s (rate-limit waits). 2 of 3 reports claimed mobile and DNS were "unchanged" without checking them ([results](evaluation/results/repeatability.md)) |
 
 **Agent vs checklist in one line (E4, E7).** On this target the agent's facts were as accurate as the
@@ -171,6 +171,12 @@ it didn't run, using the previous scan. That's why every report goes through the
 why the checklist stays as the trusted baseline. Unsupported-claim counts are auto-flagged by keyword
 and should be confirmed by a reviewer.
 
+**How far E5 and E6 go.** The manual baseline is **AI-assisted**: the analyst used ChatGPT for
+guidance, interpretation, severity and drafting (disclosed in the reports), so it isn't fully
+independent, and its 45–46 min is likely faster than an unassisted analyst. That makes the time
+savings conservative. There was one analyst, phase times are self-reported, and the target is the
+mock bank. The time saving is an estimate until someone times the review of an automated report.
+
 **What E1 and E2 show, and what they don't.** E1 shows the tools and the mock agree with the mock's
 design; it isn't accuracy on real bank sites. E2 also found a real gap: before the fix, an approved
 site that **redirected** to another domain made the tools contact that domain (1/7 scenarios with
@@ -179,6 +185,7 @@ the guardrail on). Redirects are now scope-checked hop by hop. Details: [`docs/g
 Reproduce E1, E2 and the tool check:
 ```powershell
 .venv\Scripts\python.exe -m evaluation.verify_mock
+.venv\Scripts\python.exe -m evaluation.task4_accuracy_time      # E5 + E6
 .venv\Scripts\python.exe -m evaluation.guardrail_comparison
 .venv\Scripts\python.exe -m evaluation.check_tools
 .venv\Scripts\python.exe -m evaluation.test_openai_loop
