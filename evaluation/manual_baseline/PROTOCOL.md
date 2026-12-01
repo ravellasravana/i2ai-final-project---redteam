@@ -3,7 +3,10 @@
 Task 2. A team member inspects each mock release **by hand**, records what they find and times the
 work. This is the reference that the automated runs (Tasks 3 to 5) are compared against.
 
-**Status: not done yet.** The sheets in this folder are blank templates. Expected values are in
+**Status: done (2026-11-30, Ahmed Elabd), as an AI-assisted manual baseline:** ChatGPT gave
+guidance, interpretation, severity and drafting help (disclosed in both reports). Results and the
+comparison with the automated runs are in
+[`../results/accuracy_time.md`](../results/accuracy_time.md). Expected values are in
 [`../expected_findings.json`](../expected_findings.json), but **don't look at them while doing the
 manual run**, or the baseline is no longer independent.
 

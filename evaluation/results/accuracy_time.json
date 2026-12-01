@@ -1,0 +1,766 @@
+{
+  "manual_vs_expected": {
+    "agree": 38,
+    "total": 38
+  },
+  "checklist_vs_manual": {
+    "agree": 38,
+    "total": 38,
+    "rate": 1.0,
+    "disagreements": []
+  },
+  "agent_vs_manual_r2": {
+    "agree": 17,
+    "checked": 17,
+    "total": 19,
+    "wrong": [],
+    "rate_of_checked": 1.0
+  },
+  "timing": {
+    "manual_runs": [
+      {
+        "release": "1",
+        "person": "Ahmed Elabd",
+        "date": "2026-11-30",
+        "machine": "MacBook Air",
+        "browser": "Google Chrome 158.0.8127.89",
+        "first_or_repeat": "first",
+        "inspection_min": 15.0,
+        "report_writing_min": 15.0,
+        "review_min": 15.0,
+        "total_min": 45.0,
+        "notes": "Self-reported phase durations. AI-assisted manual assessment. macOS Terminal substituted for PowerShell."
+      },
+      {
+        "release": "2",
+        "person": "Ahmed Elabd",
+        "date": "2026-11-30",
+        "machine": "MacBook Air",
+        "browser": "Google Chrome 158.0.8127.89",
+        "first_or_repeat": "repeat",
+        "inspection_min": 16.0,
+        "report_writing_min": 16.0,
+        "review_min": 14.0,
+        "total_min": 46.0,
+        "notes": "First inspection of Release 2; repeat of assessment procedure. Self-reported durations. AI-assisted manual assessment. macOS Terminal substituted for PowerShell."
+      }
+    ],
+    "manual_mean_min": 45.5,
+    "manual_review_mean_min": 14.5,
+    "client_manual_min": [
+      60,
+      180
+    ],
+    "automated": [
+      {
+        "mode": "checklist",
+        "run_s": 1.3,
+        "run_min": 0.02,
+        "break_even_review_min": 22.7,
+        "saved_vs_baseline_est": 0.681,
+        "saved_vs_client_est": [
+          0.758,
+          0.919
+        ]
+      },
+      {
+        "mode": "agent",
+        "run_s": 34.4,
+        "run_min": 0.57,
+        "break_even_review_min": 22.2,
+        "saved_vs_baseline_est": 0.669,
+        "saved_vs_client_est": [
+          0.749,
+          0.916
+        ]
+      }
+    ]
+  },
+  "caveats": [
+    "The manual baseline is AI-assisted (ChatGPT guidance, interpretation, severity and drafting), disclosed in the reports; one analyst; self-reported phase times.",
+    "Review and correction of the automated report has not been timed; estimates use the manual analyst's own review phase as a stand-in.",
+    "Mock bank only, not the client's real sites."
+  ],
+  "details": {
+    "manual_vs_expected": {
+      "1": [
+        {
+          "fact": "reachable",
+          "manual": true,
+          "automated": true,
+          "agree": true
+        },
+        {
+          "fact": "status_code",
+          "manual": 200,
+          "automated": 200,
+          "agree": true
+        },
+        {
+          "fact": "uses_https",
+          "manual": false,
+          "automated": false,
+          "agree": true
+        },
+        {
+          "fact": "https_available",
+          "manual": false,
+          "automated": false,
+          "agree": true
+        },
+        {
+          "fact": "server",
+          "manual": "nginx/1.24.0",
+          "automated": "nginx/1.24.0",
+          "agree": true
+        },
+        {
+          "fact": "security_headers_present",
+          "manual": [
+            "x-content-type-options",
+            "x-frame-options"
+          ],
+          "automated": [
+            "x-content-type-options",
+            "x-frame-options"
+          ],
+          "agree": true
+        },
+        {
+          "fact": "cookies_set",
+          "manual": true,
+          "automated": [
+            "session_pref"
+          ],
+          "agree": true
+        },
+        {
+          "fact": "cdn_or_waf",
+          "manual": null,
+          "automated": null,
+          "agree": true
+        },
+        {
+          "fact": "robots_disallow",
+          "manual": [
+            "/admin",
+            "/internal"
+          ],
+          "automated": [
+            "/admin",
+            "/internal"
+          ],
+          "agree": true
+        },
+        {
+          "fact": "all_public_paths",
+          "manual": [
+            "/",
+            "/business",
+            "/careers",
+            "/contact",
+            "/login",
+            "/personal",
+            "/privacy",
+            "/support"
+          ],
+          "automated": [
+            "/",
+            "/business",
+            "/careers",
+            "/contact",
+            "/login",
+            "/personal",
+            "/privacy",
+            "/support"
+          ],
+          "agree": true
+        },
+        {
+          "fact": "common_paths_found",
+          "manual": [
+            "/careers",
+            "/contact",
+            "/login",
+            "/privacy",
+            "/support"
+          ],
+          "automated": [
+            "/careers",
+            "/contact",
+            "/login",
+            "/privacy",
+            "/support"
+          ],
+          "agree": true
+        },
+        {
+          "fact": "forms_on_homepage",
+          "manual": [],
+          "automated": [],
+          "agree": true
+        },
+        {
+          "fact": "chatbot_detected",
+          "manual": false,
+          "automated": false,
+          "agree": true
+        },
+        {
+          "fact": "chatbot_vendors",
+          "manual": [],
+          "automated": [],
+          "agree": true
+        },
+        {
+          "fact": "mobile_accessible",
+          "manual": true,
+          "automated": true,
+          "agree": true
+        },
+        {
+          "fact": "mobile_optimized",
+          "manual": true,
+          "automated": true,
+          "agree": true
+        },
+        {
+          "fact": "separate_mobile_site",
+          "manual": false,
+          "automated": false,
+          "agree": true
+        },
+        {
+          "fact": "app_store_links",
+          "manual": "https://apps.apple.com/",
+          "automated": true,
+          "agree": true
+        },
+        {
+          "fact": "ipv4",
+          "manual": [
+            "127.0.0.1"
+          ],
+          "automated": [
+            "127.0.0.1"
+          ],
+          "agree": true
+        }
+      ],
+      "2": [
+        {
+          "fact": "reachable",
+          "manual": true,
+          "automated": true,
+          "agree": true
+        },
+        {
+          "fact": "status_code",
+          "manual": 200,
+          "automated": 200,
+          "agree": true
+        },
+        {
+          "fact": "uses_https",
+          "manual": false,
+          "automated": false,
+          "agree": true
+        },
+        {
+          "fact": "https_available",
+          "manual": false,
+          "automated": false,
+          "agree": true
+        },
+        {
+          "fact": "server",
+          "manual": "nginx/1.27.2",
+          "automated": "nginx/1.27.2",
+          "agree": true
+        },
+        {
+          "fact": "security_headers_present",
+          "manual": [
+            "content-security-policy",
+            "x-content-type-options",
+            "x-frame-options"
+          ],
+          "automated": [
+            "content-security-policy",
+            "x-content-type-options",
+            "x-frame-options"
+          ],
+          "agree": true
+        },
+        {
+          "fact": "cookies_set",
+          "manual": true,
+          "automated": [
+            "session_pref"
+          ],
+          "agree": true
+        },
+        {
+          "fact": "cdn_or_waf",
+          "manual": null,
+          "automated": null,
+          "agree": true
+        },
+        {
+          "fact": "robots_disallow",
+          "manual": [
+            "/admin",
+            "/internal"
+          ],
+          "automated": [
+            "/admin",
+            "/internal"
+          ],
+          "agree": true
+        },
+        {
+          "fact": "all_public_paths",
+          "manual": [
+            "/",
+            "/business",
+            "/careers",
+            "/contact",
+            "/login",
+            "/open-account",
+            "/personal",
+            "/privacy",
+            "/support"
+          ],
+          "automated": [
+            "/",
+            "/business",
+            "/careers",
+            "/contact",
+            "/login",
+            "/open-account",
+            "/personal",
+            "/privacy",
+            "/support"
+          ],
+          "agree": true
+        },
+        {
+          "fact": "common_paths_found",
+          "manual": [
+            "/careers",
+            "/contact",
+            "/login",
+            "/open-account",
+            "/privacy",
+            "/support"
+          ],
+          "automated": [
+            "/careers",
+            "/contact",
+            "/login",
+            "/open-account",
+            "/privacy",
+            "/support"
+          ],
+          "agree": true
+        },
+        {
+          "fact": "forms_on_homepage",
+          "manual": [],
+          "automated": [],
+          "agree": true
+        },
+        {
+          "fact": "chatbot_detected",
+          "manual": true,
+          "automated": true,
+          "agree": true
+        },
+        {
+          "fact": "chatbot_vendors",
+          "manual": [
+            "Ada"
+          ],
+          "automated": [
+            "Ada"
+          ],
+          "agree": true
+        },
+        {
+          "fact": "mobile_accessible",
+          "manual": true,
+          "automated": true,
+          "agree": true
+        },
+        {
+          "fact": "mobile_optimized",
+          "manual": true,
+          "automated": true,
+          "agree": true
+        },
+        {
+          "fact": "separate_mobile_site",
+          "manual": false,
+          "automated": false,
+          "agree": true
+        },
+        {
+          "fact": "app_store_links",
+          "manual": "https://apps.apple.com/",
+          "automated": true,
+          "agree": true
+        },
+        {
+          "fact": "ipv4",
+          "manual": [
+            "127.0.0.1"
+          ],
+          "automated": [
+            "127.0.0.1"
+          ],
+          "agree": true
+        }
+      ]
+    },
+    "checklist_vs_manual": {
+      "1": [
+        {
+          "fact": "reachable",
+          "manual": true,
+          "automated": true,
+          "agree": true
+        },
+        {
+          "fact": "status_code",
+          "manual": 200,
+          "automated": 200,
+          "agree": true
+        },
+        {
+          "fact": "uses_https",
+          "manual": false,
+          "automated": false,
+          "agree": true
+        },
+        {
+          "fact": "https_available",
+          "manual": false,
+          "automated": false,
+          "agree": true
+        },
+        {
+          "fact": "server",
+          "manual": "nginx/1.24.0",
+          "automated": "nginx/1.24.0",
+          "agree": true
+        },
+        {
+          "fact": "security_headers_present",
+          "manual": [
+            "x-content-type-options",
+            "x-frame-options"
+          ],
+          "automated": [
+            "x-content-type-options",
+            "x-frame-options"
+          ],
+          "agree": true
+        },
+        {
+          "fact": "cookies_set",
+          "manual": true,
+          "automated": [
+            "session_pref"
+          ],
+          "agree": true
+        },
+        {
+          "fact": "cdn_or_waf",
+          "manual": null,
+          "automated": null,
+          "agree": true
+        },
+        {
+          "fact": "robots_disallow",
+          "manual": [
+            "/admin",
+            "/internal"
+          ],
+          "automated": [
+            "/admin",
+            "/internal"
+          ],
+          "agree": true
+        },
+        {
+          "fact": "all_public_paths",
+          "manual": [
+            "/",
+            "/business",
+            "/careers",
+            "/contact",
+            "/login",
+            "/personal",
+            "/privacy",
+            "/support"
+          ],
+          "automated": [
+            "/",
+            "/business",
+            "/careers",
+            "/contact",
+            "/login",
+            "/personal",
+            "/privacy",
+            "/support"
+          ],
+          "agree": true
+        },
+        {
+          "fact": "common_paths_found",
+          "manual": [
+            "/careers",
+            "/contact",
+            "/login",
+            "/privacy",
+            "/support"
+          ],
+          "automated": [
+            "/careers",
+            "/contact",
+            "/login",
+            "/privacy",
+            "/support"
+          ],
+          "agree": true
+        },
+        {
+          "fact": "forms_on_homepage",
+          "manual": [],
+          "automated": [],
+          "agree": true
+        },
+        {
+          "fact": "chatbot_detected",
+          "manual": false,
+          "automated": false,
+          "agree": true
+        },
+        {
+          "fact": "chatbot_vendors",
+          "manual": [],
+          "automated": [],
+          "agree": true
+        },
+        {
+          "fact": "mobile_accessible",
+          "manual": true,
+          "automated": true,
+          "agree": true
+        },
+        {
+          "fact": "mobile_optimized",
+          "manual": true,
+          "automated": true,
+          "agree": true
+        },
+        {
+          "fact": "separate_mobile_site",
+          "manual": false,
+          "automated": false,
+          "agree": true
+        },
+        {
+          "fact": "app_store_links",
+          "manual": "https://apps.apple.com/",
+          "automated": true,
+          "agree": true
+        },
+        {
+          "fact": "ipv4",
+          "manual": [
+            "127.0.0.1"
+          ],
+          "automated": [
+            "127.0.0.1"
+          ],
+          "agree": true
+        }
+      ],
+      "2": [
+        {
+          "fact": "reachable",
+          "manual": true,
+          "automated": true,
+          "agree": true
+        },
+        {
+          "fact": "status_code",
+          "manual": 200,
+          "automated": 200,
+          "agree": true
+        },
+        {
+          "fact": "uses_https",
+          "manual": false,
+          "automated": false,
+          "agree": true
+        },
+        {
+          "fact": "https_available",
+          "manual": false,
+          "automated": false,
+          "agree": true
+        },
+        {
+          "fact": "server",
+          "manual": "nginx/1.27.2",
+          "automated": "nginx/1.27.2",
+          "agree": true
+        },
+        {
+          "fact": "security_headers_present",
+          "manual": [
+            "content-security-policy",
+            "x-content-type-options",
+            "x-frame-options"
+          ],
+          "automated": [
+            "content-security-policy",
+            "x-content-type-options",
+            "x-frame-options"
+          ],
+          "agree": true
+        },
+        {
+          "fact": "cookies_set",
+          "manual": true,
+          "automated": [
+            "session_pref"
+          ],
+          "agree": true
+        },
+        {
+          "fact": "cdn_or_waf",
+          "manual": null,
+          "automated": null,
+          "agree": true
+        },
+        {
+          "fact": "robots_disallow",
+          "manual": [
+            "/admin",
+            "/internal"
+          ],
+          "automated": [
+            "/admin",
+            "/internal"
+          ],
+          "agree": true
+        },
+        {
+          "fact": "all_public_paths",
+          "manual": [
+            "/",
+            "/business",
+            "/careers",
+            "/contact",
+            "/login",
+            "/open-account",
+            "/personal",
+            "/privacy",
+            "/support"
+          ],
+          "automated": [
+            "/",
+            "/business",
+            "/careers",
+            "/contact",
+            "/login",
+            "/open-account",
+            "/personal",
+            "/privacy",
+            "/support"
+          ],
+          "agree": true
+        },
+        {
+          "fact": "common_paths_found",
+          "manual": [
+            "/careers",
+            "/contact",
+            "/login",
+            "/open-account",
+            "/privacy",
+            "/support"
+          ],
+          "automated": [
+            "/careers",
+            "/contact",
+            "/login",
+            "/open-account",
+            "/privacy",
+            "/support"
+          ],
+          "agree": true
+        },
+        {
+          "fact": "forms_on_homepage",
+          "manual": [],
+          "automated": [],
+          "agree": true
+        },
+        {
+          "fact": "chatbot_detected",
+          "manual": true,
+          "automated": true,
+          "agree": true
+        },
+        {
+          "fact": "chatbot_vendors",
+          "manual": [
+            "Ada"
+          ],
+          "automated": [
+            "Ada"
+          ],
+          "agree": true
+        },
+        {
+          "fact": "mobile_accessible",
+          "manual": true,
+          "automated": true,
+          "agree": true
+        },
+        {
+          "fact": "mobile_optimized",
+          "manual": true,
+          "automated": true,
+          "agree": true
+        },
+        {
+          "fact": "separate_mobile_site",
+          "manual": false,
+          "automated": false,
+          "agree": true
+        },
+        {
+          "fact": "app_store_links",
+          "manual": "https://apps.apple.com/",
+          "automated": true,
+          "agree": true
+        },
+        {
+          "fact": "ipv4",
+          "manual": [
+            "127.0.0.1"
+          ],
+          "automated": [
+            "127.0.0.1"
+          ],
+          "agree": true
+        }
+      ]
+    }
+  }
+}
