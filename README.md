@@ -235,7 +235,7 @@ mock bank. The time saving is an estimate until someone times the review of an a
 **What E1 and E2 show, and what they don't.** E1 shows the tools and the mock agree with the mock's
 design; it isn't accuracy on real bank sites. E2 also found a real gap: before the fix, an approved
 site that **redirected** to another domain made the tools contact that domain (scenario G5, with
-the guardrail on, before the fix). Redirects are now scope-checked hop by hop. Details: [`docs/guardrails.md`](docs/guardrails.md).
+the guardrail on). Redirects are now scope-checked hop by hop. Details: [`docs/guardrails.md`](docs/guardrails.md).
 
 Reproduce E1, E2 and the tool check:
 ```powershell
