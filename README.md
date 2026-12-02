@@ -60,7 +60,6 @@ manual pass can overlook.
 
 **Success targets** (set in our TP1 scope): **≥ 90% agreement** with a manual analyst's findings and
 **≥ 50% time saved**, including the analyst's review of the output. See [Evaluation](#6-evaluation).
-
 **Time per assessment on the mock bank (minutes)**
 
 ```mermaid
@@ -79,6 +78,20 @@ because review of an automated report hasn't been timed yet ([E6](#6-evaluation)
 ![Hosted app flagging a new chatbot on the fictional mock bank](docs/app_changes.png)
 *Release 2 of the fictional Steel City Federal: the new Ada chatbot is flagged HIGH,
 along with the new account-opening page, the new CSP header and the server upgrade.*
+
+**Challenges:**
+
+- **Cost and speed.** The AI agent depends on a paid or rate-limited model API. On Groq's free
+  tier a run took about 34 s versus 1.3 s for the fixed checklist (E4), and production use on
+  many clients would need a paid plan or a local model.
+- **Adoption and trust.** The agent sometimes reports checks it didn't run as "unchanged"
+  (E3, E4, E7), so analysts must still review every report against the evidence. Time savings
+  depend on that review staying under about 22 minutes (E6).
+- **Data access and authorization.** Written approval to run checks on the client's real bank
+  sites is still pending, so every result so far comes from the fictional mock bank. Real sites
+  add HTTPS, CDNs, bot protection and JavaScript-loaded chatbots that the mock doesn't have.
+- **Third-party data handling.** Only public website data is sent to the model, but some free
+  tiers (e.g. Gemini) may use data for training, so the provider must be chosen per client.
 
 ## 2. Scope
 
@@ -145,15 +158,28 @@ report. It works as a fallback, and it's the comparison baseline for evaluation.
   produce the findings itself. Report review checks every statement against the raw JSON.
 - **System prompt** defines the role (authorized red-team recon), the decision rules, the ban on
   suggesting exploitation, and a fixed five-section report.
-- **Research influence:**
 
-Patil et al. (2025) introduce the Berkeley Function Calling Leaderboard (BFCL), a benchmark for evaluating how language models invoke external tools. It covers individual calls, multiple tools, and decisions across several steps. The authors identify dynamic decision-making and longer workflows as continuing challenges.
+**Research influence: Patil et al. (2025), Berkeley Function Calling Leaderboard (BFCL).**
+BFCL evaluates how language models call tools, from single calls to stateful, multi-step agentic
+tasks, including whether a model correctly abstains from calls it shouldn't make. Its main finding
+is that current models handle single tool calls well but still struggle with dynamic
+decision-making and long multi-step reasoning. That shaped three design choices:
 
-This paper provides a framework for interpreting our agent evaluation. Our application gives the model access to documented reconnaissance tools and lets it decide which checks to perform based on the analyst’s request and earlier results. We therefore examine both its tool choices and the evidence supporting its final report.
-
-Our current evaluation compares the agent with a fixed checklist on the same mock-bank tasks. The recorded runs show that the model adapts its tool selection to the request. They also reveal a reporting weakness: some reports describe unchecked information as unchanged. This finding reinforces the need to review the final report alongside the tool trace and underlying findings. Selecting relevant tools and producing a fully supported report are separate aspects of performance.
-
-BFCL helps explain why tool-use evaluation matters. Our project applies that perspective through a smaller assessment focused on reconnaissance, factual coverage, report support, repeatability, and analyst time. The results apply to our tested mock-bank scenarios. Broader reliability requires additional evaluation.
+1. **Short, well-described tool loop.** Because single tool calls are a model's strength and long
+   reasoning chains its weakness, each assessment is one target and at most 8 tools, and every
+   tool has a strict schema and a description stating purpose, input, output and limits
+   ([tool_registration.md](evaluation/results/tool_registration.md)). Facts come from code, not
+   the model.
+2. **Abstention is part of the task.** BFCL treats not calling a tool as a skill. Our system prompt
+   gives the agent explicit rules for skipping checks (no TLS on a plain-HTTP site, stop if the
+   site is down, only the relevant checks for a narrow question), and E3 records which tools it
+   chose and skipped.
+3. **Tool choice and the final answer are scored separately.** Following BFCL, which checks the
+   calls themselves rather than only the final output, we scored the agent's tool selection (E3,
+   E4) separately from whether its report was supported by evidence. That split exposed our main
+   weakness: the agent chose sensible tools but sometimes wrote "unchanged" for checks it never
+   ran, so the fixed checklist stays as the trusted baseline and every report gets an evidence
+   review.
 
 ## 5. Tools
 
