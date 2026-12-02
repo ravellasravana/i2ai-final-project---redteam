@@ -25,7 +25,7 @@ Intro to AI, Fall 2026 · Client project for Jason B., Red Team 27
 6. [Evaluation](#6-evaluation)
 7. [Responsible AI and safeguards](#7-responsible-ai-and-safeguards)
 8. [Limitations](#8-limitations)
-9. [Future work](#9-future-work)
+9. [What's next?](#9-whats-next)
 10. [Setup and demo](#10-setup-and-demo)
 11. [Repository map](#11-repository-map)
 12. [Authors](#12-authors)
@@ -59,7 +59,6 @@ manual pass can overlook.
 | Staying inside authorization | Refuses any host not on the approved-target list, in code |
 
 **Success targets** (set in our TP1 scope): **≥ 90% agreement** with a manual analyst's findings and
-
 **≥ 50% time saved**, including the analyst's review of the output. See [Evaluation](#6-evaluation).
 
 **Time per assessment on the mock bank (minutes)**
@@ -289,7 +288,7 @@ The mock provides controlled, reproducible scenarios without customer records. I
   (measured in E7).
 - **Single-user prototype.** Local SQLite history, no authentication, no scheduling.
 
-## 9. Future work
+## 9. What's next?
 
 - Tor / VPN / foreign-IP access checks through a proxy pool, with per-target written approval, so
   change detection can flag a region that's now blocked.
@@ -298,6 +297,8 @@ The mock provides controlled, reproducible scenarios without customer records. I
 - Tighter scope model: explicit subdomain and port approval, expected IP ranges, a second approver.
 - More mock releases: an HTTPS variant, a removed page, a JavaScript-loaded chatbot.
 - Report export in the format Red Team 27 uses (PDF or Word).
+
+**Open concerns:** see [Limitations](#8-limitations) and the Challenges in [section 1](#1-problem-and-business-relevance).
 
 ## 10. Setup and demo
 
