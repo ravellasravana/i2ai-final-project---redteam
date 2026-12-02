@@ -283,6 +283,17 @@ copy .env.example .env
 Then click **Start mock bank site** in the sidebar. `run_demo.bat` does the same using the `python`
 on your PATH.
 
+**macOS / Linux, Python 3.12:**
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+cp .env.example .env
+python -m streamlit run app.py
+```
+The evaluation commands in section 6 use Windows paths. On macOS/Linux, activate the venv and
+replace `.venv\Scripts\python.exe` with `python`.
+
 **Reproducing the recorded agent configuration**
 For the Groq configuration used in the saved evaluation, edit the local `.env` file after copying `.env.example`:
 
