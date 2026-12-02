@@ -59,7 +59,9 @@ manual pass can overlook.
 | Staying inside authorization | Refuses any host not on the approved-target list, in code |
 
 **Success targets** (set in our TP1 scope): **≥ 90% agreement** with a manual analyst's findings and
+
 **≥ 50% time saved**, including the analyst's review of the output. See [Evaluation](#6-evaluation).
+
 **Time per assessment on the mock bank (minutes)**
 
 ```mermaid
@@ -143,13 +145,13 @@ report. It works as a fallback, and it's the comparison baseline for evaluation.
 
 ## 4. Model and agent design
 
-- **Default model:** Anthropic Claude (`claude-opus-5-5`) through the Messages API with tool use
-  and adaptive thinking ([`recon/agent.py`](recon/agent.py), `_run_agent_anthropic`).
-- **Model used in the recorded evaluation:** Groq’s `openai/gpt-oss-120b`, using the OpenAI-compatible tool loop. The hosted demonstration is configured for the same provider and model. Each saved run records the model actually used.
-- **Other configured providers:** The application also includes a Claude path through Anthropic’s Messages API and options for Gemini, xAI and local Ollama models. These implementation options do not establish that each provider was tested to the same extent. Provider settings are defined in [`recon/providers.py`](recon/providers.py).
-- **Switchable provider:** Groq, Google Gemini, xAI and a local Ollama model run through one
-  OpenAI-compatible loop (`_run_agent_openai`), with the same tools, system prompt, guardrail and
-  report format. Each saved run records which provider and model produced it.
+- **Model used for all recorded results and the hosted demo:** Groq's `openai/gpt-oss-120b`
+  through the OpenAI-compatible tool loop (`_run_agent_openai` in [`recon/agent.py`](recon/agent.py)).
+  Each saved run records the model actually used.
+- **Other supported providers:** Anthropic Claude (`claude-opus-5-5`, through the Messages API with
+  tool use, `_run_agent_anthropic`), Google Gemini, xAI and a local Ollama model, all with the same
+  tools, system prompt, guardrail and report format. These paths are implemented but weren't
+  evaluated to the same extent. Settings: [`recon/providers.py`](recon/providers.py).
 - **Manual tool loop, not a framework.** The loop is about 40 lines per provider. Each tool call
   passes through `_run_tool`, which runs the scope check, times the call, logs it to the trace, and
   turns failures into findings instead of crashing.
@@ -334,7 +336,7 @@ GROQ_API_KEY=your_own_key
 | Provider | Key in `.env` | Default model | Notes |
 |---|---|---|---|
 | Claude (Anthropic) | `ANTHROPIC_API_KEY` | `claude-opus-5-5` | Default; adaptive thinking |
-| Groq | `GROQ_API_KEY` | `openai/gpt-oss-120b` | Free tier; rate limits add waits (a full run took about 36 s) |
+| Groq | `GROQ_API_KEY` | `openai/gpt-oss-120b` | Free tier; rate limits add waits (a full run took about 34 s) |
 | Google Gemini | `GEMINI_API_KEY` | `gemini-2.5-flash` | Free tier; free-tier data may be used by Google |
 | xAI Grok | `XAI_API_KEY` | `grok-4` | Paid |
 | Local (Ollama) | none | `qwen2.5:7b` | Offline; about 1–3 min per assessment on a laptop CPU |
