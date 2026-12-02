@@ -61,6 +61,25 @@ manual pass can overlook.
 **Success targets** (set in our TP1 scope): **≥ 90% agreement** with a manual analyst's findings and
 **≥ 50% time saved**, including the analyst's review of the output. See [Evaluation](#6-evaluation).
 
+**Time per assessment on the mock bank (minutes)**
+
+```mermaid
+xychart-beta
+    title "Analyst time per assessment (minutes)"
+    x-axis ["Manual (measured)", "Checklist + review (est.)", "AI agent + review (est.)"]
+    y-axis "Minutes" 0 --> 50
+    bar [45.5, 14.5, 15.1]
+```
+
+Manual is the analyst's measured average (45 and 46 min). Automated is run time (1.3 s for the
+checklist, 34 s for the agent) plus the manual analyst's own 14.5-min review phase as a stand-in,
+because review of an automated report hasn't been timed yet ([E6](#6-evaluation)). That is about
+67% less analyst time; the client estimates 1–3 h per site today.
+
+![Hosted app flagging a new chatbot on the fictional mock bank](docs/app_changes.png)
+*Release 2 of the fictional Steel City Federal: the new Ada chatbot is flagged HIGH,
+along with the new account-opening page, the new CSP header and the server upgrade.*
+
 ## 2. Scope
 
 **In scope:** passive, normal-visitor checks on approved targets:
