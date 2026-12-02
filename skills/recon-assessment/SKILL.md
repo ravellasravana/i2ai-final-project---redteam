@@ -27,7 +27,7 @@ language. Examples are in [`templates/analyst_requests.md`](templates/analyst_re
 Start the app (`.venv\Scripts\python.exe -m streamlit run app.py`), enter the URL and request,
 and click *Run reconnaissance*.
 
-- **AI agent mode** (API key set): Claude picks which of the 8 tools to call and in what order. See
+- **AI agent mode** (API key set): the model picks which of the 8 tools to call and in what order. See
   [`docs/tools.md`](../../docs/tools.md). Expect it to skip TLS on HTTP-only sites, stop early on
   unreachable sites, and focus on chatbot/endpoints for chatbot questions.
 - **Rule-based mode** (no key): the fixed checklist runs all applicable checks.
