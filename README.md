@@ -9,7 +9,7 @@ Intro to AI, Fall 2026 · Client project for Jason B., Red Team 27
 **Live demo:** <https://redteam27-recon.streamlit.app/> (public demo on a fictional bank site; details in [Setup and demo](#10-setup-and-demo))
 
 **Project board:** [GitHub kanban board](https://github.com/users/ravellasravana/projects/2).
-```
+
 > **Status markers in this report.** ✅ = done, with linked evidence. ⏳ = planned, with the
 > measurement method defined but results not yet recorded. Every number below links to the
 > script output it came from.
@@ -227,7 +227,6 @@ Development and evaluation use Steel City Federal, a fictional bank served by [`
 Expected findings were defined by reading the mock server implementation and recorded in [`evaluation/expected_findings.json`](evaluation/expected_findings.json). The verification script compares tool observations with those expected values across both releases and checks the intended release differences. The saved verification matched 38/38 expected facts and all five expected change entries. This verifies consistency with the mock design. The separate comparison with Ahmed’s AI-assisted manual baseline is reported in E5.
 
 The mock provides controlled, reproducible scenarios without customer records. It has simple static HTML and no HTTPS service or CDN/WAF, so these results do not establish accuracy on real bank websites. The simulated target includes an external chatbot script reference; the tests establish detection of that integration, while full chatbot functionality remains unverified. See [mock-data design and limitations](docs/mock_data.md).
-```
 
 
 ## 8. Limitations
