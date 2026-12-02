@@ -8,6 +8,8 @@ Intro to AI, Fall 2026 · Client project for Jason B., Red Team 27
 
 **Live demo:** <https://redteam27-recon.streamlit.app/> (public demo on a fictional bank site; details in [Setup and demo](#10-setup-and-demo))
 
+**Project board:** [GitHub kanban board](https://github.com/users/ravellasravana/projects/2).
+```
 > **Status markers in this report.** ✅ = done, with linked evidence. ⏳ = planned, with the
 > measurement method defined but results not yet recorded. Every number below links to the
 > script output it came from.
@@ -111,6 +113,8 @@ report. It works as a fallback, and it's the comparison baseline for evaluation.
 
 - **Default model:** Anthropic Claude (`claude-opus-5-5`) through the Messages API with tool use
   and adaptive thinking ([`recon/agent.py`](recon/agent.py), `_run_agent_anthropic`).
+- **Model used in the recorded evaluation:** Groq’s `openai/gpt-oss-120b`, using the OpenAI-compatible tool loop. The hosted demonstration is configured for the same provider and model. Each saved run records the model actually used.
+- **Other configured providers:** The application also includes a Claude path through Anthropic’s Messages API and options for Gemini, xAI and local Ollama models. These implementation options do not establish that each provider was tested to the same extent. Provider settings are defined in [`recon/providers.py`](recon/providers.py).
 - **Switchable provider:** Groq, Google Gemini, xAI and a local Ollama model run through one
   OpenAI-compatible loop (`_run_agent_openai`), with the same tools, system prompt, guardrail and
   report format. Each saved run records which provider and model produced it.
@@ -151,6 +155,11 @@ Full reference: [`docs/tools.md`](docs/tools.md).
 
 ✅ Registration and execution verified: [`evaluation/results/tool_registration.md`](evaluation/results/tool_registration.md)
 (8 tools, all with strict schemas and complete descriptions, all executed through the agent's tool path).
+
+**Reusable assessment skill and templates**
+The [`recon-assessment` skill](skills/recon-assessment/SKILL.md) packages the workflow for an analyst to reuse. It explains how to confirm target authorization, submit an assessment request, inspect tool results, review evidence and prepare the report. Its templates cover [analyst requests](skills/recon-assessment/templates/analyst_requests.md), [target authorization](skills/recon-assessment/templates/target_authorization.md), [report structure](skills/recon-assessment/templates/report_template.md) and [evidence review](skills/recon-assessment/templates/evidence_review_checklist.md).
+
+The manual and automated report formats use the same five main sections so their outputs can be compared. The skill is designed to support repeat assessments and future client use. Its presence does not establish that every saved report has completed analyst sign-off; outstanding review items are identified in the evaluation limitations.
 
 ## 6. Evaluation
 
@@ -211,6 +220,16 @@ All evaluation so far ran on the mock bank only.
 Naming: on 2026-11-30 Jason confirmed by email that the project may name Red Team 27 and the two
 client banks (in this repo and on the poster). This covers naming only, not running checks on those sites.
 
+**Simulated data and quality checks**
+
+Development and evaluation use Steel City Federal, a fictional bank served by [`mock_site/server.py`](mock_site/server.py). Release 1 provides the baseline site. Release 2 adds an account-opening page and an Ada chatbot integration, introduces a Content Security Policy header and changes the advertised server version. Other properties remain stable so the comparison can also reveal false change reports.
+
+Expected findings were defined by reading the mock server implementation and recorded in [`evaluation/expected_findings.json`](evaluation/expected_findings.json). The verification script compares tool observations with those expected values across both releases and checks the intended release differences. The saved verification matched 38/38 expected facts and all five expected change entries. This verifies consistency with the mock design. The separate comparison with Ahmed’s AI-assisted manual baseline is reported in E5.
+
+The mock provides controlled, reproducible scenarios without customer records. It has simple static HTML and no HTTPS service or CDN/WAF, so these results do not establish accuracy on real bank websites. The simulated target includes an external chatbot script reference; the tests establish detection of that integration, while full chatbot functionality remains unverified. See [mock-data design and limitations](docs/mock_data.md).
+```
+
+
 ## 8. Limitations
 
 - **Static HTML only.** Chatbots injected later by JavaScript or tag managers can be missed.
@@ -246,6 +265,14 @@ copy .env.example .env
 Then click **Start mock bank site** in the sidebar. `run_demo.bat` does the same using the `python`
 on your PATH.
 
+**Reproducing the recorded agent configuration**
+For the Groq configuration used in the saved evaluation, edit the local `.env` file after copying `.env.example`:
+
+```dotenv
+RECON_PROVIDER=groq
+RECON_MODEL=openai/gpt-oss-120b
+GROQ_API_KEY=your_own_key
+```
 **Choosing the model.** Pick a provider in the sidebar (*Model provider*) or set `RECON_PROVIDER` in
 `.env`, and add that provider's key. Without a key, the app uses rule-based mode.
 
@@ -305,32 +332,47 @@ evaluation/                    Evaluation scripts, expected findings, manual-bas
 evaluation/results/            Saved outputs (evidence for section 6)
 DEMO_SCRIPT.md                 Client demo talk track
 ```
+**Project coordination**
+The team uses the [GitHub kanban board](https://github.com/users/ravellasravana/projects/2) to track work through To Do, In Progress and Done. Cards cover requirements gathering, implementation, evaluation, documentation and presentation preparation. The board’s task records and linked evidence support the project history.
 
 ## 12. Authors
 
 | Name | GitHub | Role | Bio |
 |---|---|---|---|
-| ⏳ *full name* | [@ravellasravana](https://github.com/ravellasravana) | ⏳ | ⏳ *2–3 sentences* |
-| ⏳ | ⏳ | ⏳ | ⏳ |
-| ⏳ | ⏳ | ⏳ | ⏳ |
-| ⏳ | ⏳ | ⏳ | ⏳ |
+| Sravana Ravella | [@ravellasravana](https://github.com/ravellasravana) | Technical Lead and Developer | Sravana led the technical design and development of the AI-assisted reconnaissance prototype. Sravana implemented the application’s tool-based workflow and supported its integration, testing, and deployment. |
+| Chau Vu | [@chv14](https://github.com/chv14) | Project Planning and Documentation | Chau coordinated project planning and prepared written deliverables. Chau also maintained the README and GitHub kanban board to keep documentation and task tracking current. |
+| Jonathan Wang | [@wangjona9](https://github.com/wangjona9) | Poster Design and Client Communication | Jonathan designed the project poster and supported communication with the client. Jonathan’s contributions helped present the project’s purpose, approach, and results clearly. |
+| Derek Chi | [@nivider777](https://github.com/nivider777) | Client Communication and Presentation Coordination | Derek supported client communication and coordinated presentation logistics. Derek helped prepare the team to explain the project and demonstrate its work at the final session. |
+| Ahmed Elabd | [@lol248](https://github.com/lol248) | Technical Support and Evaluation | Ahmed provided technical support and completed the manual baseline assessment for both mock-bank releases. Ahmed documented findings, supporting evidence, reports, and timing information for evaluating the prototype’s accuracy and efficiency. |
 
 Client: Jason B., Red Team 27.
 
 ## 13. References and reused code
 
-**Research** Patil, S. G., Mao, H., Yan, F., Ji, C. C.-J., Suresh, V., Stoica, I., & Gonzalez, J. E. (2025). The Berkeley Function Calling Leaderboard (BFCL): From tool use to agentic evaluation of large language models. In Proceedings of the 42nd International Conference on Machine Learning (Vol. 267, pp. 48371–48392). PMLR. https://proceedings.mlr.press/v267/patil25a.html
+**Research paper**
+
+Patil, S. G., Mao, H., Yan, F., Ji, C. C.-J., Suresh, V., Stoica, I., & Gonzalez, J. E. (2025). The Berkeley Function Calling Leaderboard (BFCL): From tool use to agentic evaluation of large language models. In *Proceedings of the 42nd International Conference on Machine Learning* (Vol. 267, pp. 48371–48392). PMLR. https://proceedings.mlr.press/v267/patil25a.html
 
 **Standards and documentation**
-- MITRE ATT&CK, Reconnaissance tactic (TA0043): https://attack.mitre.org/tactics/TA0043/
-- OWASP Secure Headers Project (the security headers checked): https://owasp.org/www-project-secure-headers/
-- Anthropic, tool use with Claude: https://docs.anthropic.com/
-- OpenAI-compatible Chat Completions endpoints: Groq, Google Gemini, xAI and Ollama provider documentation
+- MITRE. (n.d.). *Reconnaissance, tactic TA0043*. MITRE ATT&CK. https://attack.mitre.org/tactics/TA0043/
+- OWASP Foundation. (n.d.). *OWASP Secure Headers Project*. https://owasp.org/www-project-secure-headers/
+- Anthropic. (n.d.). *Tool use with Claude*. https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview
+- Groq. (n.d.). *OpenAI compatibility*. https://console.groq.com/docs/openai
+- Google. (n.d.). *OpenAI compatibility*. Gemini API documentation. https://ai.google.dev/gemini-api/docs/openai
+- xAI. (n.d.). *REST API reference*. https://docs.x.ai/developers/rest-api-reference
+- Ollama. (n.d.). *OpenAI compatibility*. https://docs.ollama.com/api/openai-compatibility
+- Streamlit. (n.d.). *Prep and deploy your app on Community Cloud*. https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app
 
-**Libraries:** Streamlit, Requests (with certifi), pandas, python-dotenv, Anthropic Python SDK
-(see [`requirements.txt`](requirements.txt)).
+**Software dependencies:**
+- Streamlit. (n.d.). *Streamlit documentation*. https://docs.streamlit.io/
+- Requests contributors. (n.d.). *Requests documentation*. https://requests.readthedocs.io/en/latest/
+- pandas development team. (n.d.). *pandas documentation*. https://pandas.pydata.org/docs/
+- python-dotenv contributors. (n.d.). *python-dotenv documentation*. https://bbc2.github.io/python-dotenv/
+- Anthropic. (n.d.). *Anthropic Python API library*. GitHub. https://github.com/anthropics/anthropic-sdk-python
+- Certifi contributors. (n.d.). *Certifi Python package*. GitHub. https://github.com/certifi/python-certifi
+
+The documentation and software sources above were accessed on December 2, 2026. Package requirements are listed in [`requirements.txt`](requirements.txt).
 
 **Reused code and AI assistance.** No third-party source code is copied into this repository
 beyond the libraries above. Parts of the evaluation scripts, documentation and the provider-switching
 code were written with the help of Claude Code (Anthropic) and reviewed by the team.
-⏳ *Add any other reused snippets with their source.*
