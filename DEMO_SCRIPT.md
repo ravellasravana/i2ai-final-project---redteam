@@ -87,7 +87,7 @@ Total: about 10 minutes (5 min demo + 5 min questions)
 
 ## 8. THE AI PART (30 sec)
 
-> "On the AI side: in AI agent mode, Claude gets these seven tools and decides which ones to run and
+> "On the AI side: in AI agent mode, the model gets these seven tools and decides which ones to run and
 > in what order, based on what the analyst asks. For example, if you ask 'has the client added a
 > chatbot?', it runs only the relevant checks, and then writes the report itself. Today we're
 > showing the fixed-checklist mode, which runs the same tools without the AI."
@@ -123,8 +123,8 @@ Total: about 10 minutes (5 min demo + 5 min questions)
   remembers past results so it can show what changed."
 - **"Can it run on a schedule?"** → "Not yet, but it's an easy next step: re-scan weekly and alert on
   high-severity changes like a new chatbot."
-- **"What AI does it use?"** → "Anthropic's Claude, using tool calling. The AI chooses the tools; the
-  tools themselves are normal Python code, so the results are factual, not made up by the AI."
+- **"What AI does it use?"** → "Groq's openai/gpt-oss-120b, using tool calling. The same loop also supports Claude, Gemini,
+  xAI and a local Ollama model. The AI chooses the tools; the tools themselves are normal Python code, so the results are factual, not made up by the AI."
 
 ## IF SOMETHING BREAKS
 - Mock site yellow/not running → click **Start mock bank site**, wait 3 seconds.
