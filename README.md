@@ -234,8 +234,8 @@ mock bank. The time saving is an estimate until someone times the review of an a
 
 **What E1 and E2 show, and what they don't.** E1 shows the tools and the mock agree with the mock's
 design; it isn't accuracy on real bank sites. E2 also found a real gap: before the fix, an approved
-site that **redirected** to another domain made the tools contact that domain (1/7 scenarios with
-the guardrail on). Redirects are now scope-checked hop by hop. Details: [`docs/guardrails.md`](docs/guardrails.md).
+site that **redirected** to another domain made the tools contact that domain (scenario G5, with
+the guardrail on, before the fix). Redirects are now scope-checked hop by hop. Details: [`docs/guardrails.md`](docs/guardrails.md).
 
 Reproduce E1, E2 and the tool check:
 ```powershell
@@ -282,7 +282,7 @@ The mock provides controlled, reproducible scenarios without customer records. I
 - **Breadth of approval.** Approving a domain also approves its subdomains and every port; DNS isn't
   pinned ([`docs/guardrails.md`](docs/guardrails.md)).
 - **Mock target is a best case.** No HTTPS, CDN or bot protection, and clean markup
-  ([`docs/mock_data.md`](docs/mock_data.md)). Real-site accuracy depends on Task 4.
+  ([`docs/mock_data.md`](docs/mock_data.md)). Real-site accuracy hasn't been tested yet.
 - **No Tor/VPN/geo-IP access testing**, and therefore no "region now blocked" change detection.
 - **Model variability.** Tool choice and report wording can differ between runs and providers
   (measured in E7).
