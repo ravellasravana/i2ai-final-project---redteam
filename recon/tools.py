@@ -232,13 +232,21 @@ def inspect_http_headers(url: str) -> dict:
         "security_headers_present": present,
         "security_headers_missing": [x for x in SECURITY_HEADERS if x not in h],
         "cookies_set": [c.name for c in r.cookies],
-        "cdn_or_waf": next((name for key, name in CDN_HEADERS.items() if key in h), None),
+        "cdn_or_waf": _cdn(h),
         "redirect_blocked_out_of_scope": r.blocked_redirect,
     }
 
 
 CDN_HEADERS = {"cf-ray": "Cloudflare", "x-akamai-transformed": "Akamai", "x-amz-cf-id": "AWS CloudFront",
                "x-azure-ref": "Azure Front Door", "x-sucuri-id": "Sucuri", "x-fastly-request-id": "Fastly"}
+
+
+def _cdn(h: dict):
+    name = next((name for key, name in CDN_HEADERS.items() if key in h), None)
+    # Fastly often only shows up as "X-Served-By: cache-<pop>-..." (found on a client site in validation).
+    if not name and h.get("x-served-by", "").startswith("cache-"):
+        name = "Fastly"
+    return name
 
 
 def discover_public_endpoints(url: str) -> dict:
