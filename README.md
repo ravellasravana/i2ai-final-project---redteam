@@ -261,8 +261,8 @@ Reproduce E1, E2 and the tool check:
 | Transparency about the model | Every saved run records the provider and model; provider failures fall back to rule-based mode and are labeled that way |
 | Client data sent to third-party models | Only public website data is sent. Gemini's free tier may use data for training; we note this before using it on real client sites. The Ollama option keeps everything local |
 
-Approval of real targets: the two client bank hosts on the list were requested by the client on
-2026-11-02. On 2026-12-02 they were checked once validation (E8): passive, normal-visitor requests
+Approval of real targets: the two client bank hosts on the list were requested and approved by the client on
+2026-11-02. On 2026-12-02 they were checked for validation (E8): passive, normal-visitor requests
 only (about 15 page loads per run, 0.1 s apart), checklist mode, so no site data went to a model.
 E1–E7 ran on the mock bank only.
 
@@ -301,6 +301,7 @@ The mock provides controlled, reproducible scenarios without customer records. I
 - Tighter scope model: explicit subdomain and port approval, expected IP ranges, a second approver.
 - More mock releases: an HTTPS variant, a removed page, a JavaScript-loaded chatbot.
 - Report export in the format Red Team 27 uses (PDF or Word).
+- Time an analyst reviewing and correcting an automated report, so the E6 time saving becomes a measurement instead of an estimate.
 
 **Open concerns:** see [Limitations](#8-limitations) and the Challenges in [section 1](#1-problem-and-business-relevance).
 
