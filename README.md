@@ -88,8 +88,8 @@ along with the new account-opening page, the new CSP header and the server upgra
 - **Adoption and trust.** The agent sometimes reports checks it didn't run as "unchanged"
   (E3, E4, E7), so analysts must still review every report against the evidence. Time savings
   depend on that review staying under about 22 minutes (E6).
-- **Data access and authorization.** Written approval to run checks on the client's real bank
-  sites is still pending, so every result so far comes from the fictional mock bank. Real sites
+- **Data access and authorization.** Every real target needs the client's written approval on file.
+  So far only the two client-requested bank sites have been checked, passively (E8). Real sites
   add HTTPS, CDNs, bot protection and JavaScript-loaded chatbots that the mock doesn't have.
 - **Third-party data handling.** Only public website data is sent to the model, but some free
   tiers (e.g. Gemini) may use data for training, so the provider must be chosen per client.
@@ -218,6 +218,7 @@ The manual and automated report formats use the same five main sections so their
 | E5 | Accuracy vs a manual analyst | Unit = one fact from the [38-fact sheet](evaluation/manual_baseline/findings_template.csv); agreement = matching facts ÷ facts checked. Manual baseline by one analyst, both releases ([`manual_baseline/`](evaluation/manual_baseline/)); [`task4_accuracy_time.py`](evaluation/task4_accuracy_time.py) | ✅ Target ≥ 90% met. **Checklist vs manual: 38/38 (100%).** **Agent vs manual: 17/17 facts it checked (100%)**, 0 wrong, but it skipped 2 of 19 (coverage 89%). Both found the same 5 changes; the analyst added 3 observations and rated the new account page HIGH (tool: MEDIUM). Manual baseline vs expected: 38/38 ([results](evaluation/results/accuracy_time.md)) |
 | E6 | Time saved | Manual time (inspect + write + review, [protocol](evaluation/manual_baseline/PROTOCOL.md)) vs automated run + analyst review and corrections | ✅ **Estimated** (target ≥ 50%). Manual: **45 and 46 min** per release. Automated run: 1.3 s (checklist), 34 s (agent). Using the analyst's own review phase (14.5 min) as the review time: **~67% saved** vs the baseline, **75–92%** vs the client's estimate of **1–3 h per site** (Jason, email 2026-11-30). The 50% target holds if review and corrections take under **~22 min**. Review of an automated report is not timed yet ⏳ ([results](evaluation/results/accuracy_time.md)) |
 | E7 | Repeatability | Chatbot question 3 times, same release and previous assessment ([`agent_eval.py --task 5`](evaluation/agent_eval.py)) | ✅ Same facts and changes in 3/3 runs; same 5 tools each time (order differed once); wording varied but led with the same findings; 8–63 s (rate-limit waits). 2 of 3 reports claimed mobile and DNS were "unchanged" without checking them ([results](evaluation/results/repeatability.md)) |
+| E8 | Does it work on the client's real bank sites? | The 2 client-requested sites (Somerset Trust, Wintrust), all 7 passive checks 3 times each in checklist mode; 8 facts re-measured with a separate minimal implementation; chatbot checked in a real browser ([`real_site_validation.py`](evaluation/real_site_validation.py)) | ✅ **19/19 facts identical across 3 runs** on both sites; **8/8 cross-checked facts agree** on both. Chatbot: Glia found on Somerset Trust and confirmed in the browser; none on Wintrust, also confirmed. Found and fixed one miss: Wintrust's Fastly CDN wasn't recognized (it only shows an `X-Served-By: cache-…` header). Wintrust's IP address rotates between Fastly edges ([results](evaluation/results/real_site_validation.md)) |
 
 **Agent vs checklist in one line (E4, E7).** On this target the agent's facts were as accurate as the
 checklist's and stable across runs, and it adapted its tool choice to the question. But it was slower
@@ -244,6 +245,7 @@ Reproduce E1, E2 and the tool check:
 .venv\Scripts\python.exe -m evaluation.guardrail_comparison
 .venv\Scripts\python.exe -m evaluation.check_tools
 .venv\Scripts\python.exe -m evaluation.test_openai_loop
+.venv\Scripts\python.exe -m evaluation.real_site_validation    # E8; passive checks on the 2 client sites
 .venv\Scripts\python.exe -m evaluation.agent_eval --task all   # E4 + E7; needs a model key, several minutes on free tiers
 ```
 
@@ -260,8 +262,10 @@ Reproduce E1, E2 and the tool check:
 | Client data sent to third-party models | Only public website data is sent. Gemini's free tier may use data for training; we note this before using it on real client sites. The Ollama option keeps everything local |
 
 Approval of real targets: the two client bank hosts on the list were requested by the client on
-2026-11-02. ⏳ *Confirm and file Jason's written approval to run checks on each, using the authorization form.*
-All evaluation so far ran on the mock bank only.
+2026-11-02. On 2026-12-02 they were checked once for validation (E8): passive, normal-visitor requests
+only (about 15 page loads per run, 0.1 s apart), checklist mode, so no site data went to a model.
+⏳ *File Jason's written approval for each host on the authorization form before any further runs.*
+E1–E7 ran on the mock bank only.
 
 Naming: on 2026-11-30 Jason confirmed by email that the project may name Red Team 27 and the two
 client banks (in this repo and on the poster). This covers naming only, not running checks on those sites.
@@ -282,7 +286,8 @@ The mock provides controlled, reproducible scenarios without customer records. I
 - **Breadth of approval.** Approving a domain also approves its subdomains and every port; DNS isn't
   pinned ([`docs/guardrails.md`](docs/guardrails.md)).
 - **Mock target is a best case.** No HTTPS, CDN or bot protection, and clean markup
-  ([`docs/mock_data.md`](docs/mock_data.md)). Real-site accuracy hasn't been tested yet.
+  ([`docs/mock_data.md`](docs/mock_data.md)). On real sites we've checked 2 banks for consistency
+  and cross-checked facts (E8), not a full manual comparison like E5.
 - **No Tor/VPN/geo-IP access testing**, and therefore no "region now blocked" change detection.
 - **Model variability.** Tool choice and report wording can differ between runs and providers
   (measured in E7).
